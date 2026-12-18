@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12141b">
+<title>Diderotly</title>
+<style>
+:root{
+  --bg:#12141b; --card:#1b1f2a; --card2:#252a38; --line:#33394b;
+  --ink:#f3ead8; --mute:#9aa1b5; --gold:#ffc24b; --hot:#ff7a59;
+  --ok:#3fbf7f; --ko:#ef5b5b;
+  --fs-title:clamp(28px,9.4vw,38px); --fs-sub:17px; --fs-desc:14px;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh}
+main{max-width:480px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+header{text-align:center;margin-bottom:18px}
+h1,h2{font-family:var(--serif);font-size:var(--fs-title);line-height:1.1;margin:0;font-weight:700;overflow-wrap:anywhere}
+h1{color:var(--ink);letter-spacing:.5px}
+.sub{font-family:var(--serif);font-size:var(--fs-sub);font-style:italic;color:var(--gold);margin:6px 0 0}
+.desc{font-size:var(--fs-desc);color:var(--mute);margin:6px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center}
+.stat b{display:block;font-size:22px;font-family:var(--serif)}
+.stat span{display:block;font-size:11px;color:var(--mute);margin-top:2px;line-height:1.2;padding:0 4px}
+.day{font-size:var(--fs-desc);color:var(--mute);text-align:center;margin:0 0 6px;text-transform:uppercase;letter-spacing:1.5px}
+h2.page{color:var(--hot);text-align:center}
+.cat{display:block;width:max-content;margin:10px auto 18px;font-size:12px;color:var(--bg);background:var(--gold);padding:3px 11px;border-radius:99px;font-weight:600}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.qh{all:unset;box-sizing:border-box;display:flex;width:100%;align-items:center;justify-content:space-between;padding:14px;cursor:pointer;font-family:var(--serif);font-size:var(--fs-sub);color:var(--ink)}
+.qh small{font-family:var(--ui);font-size:13px;margin-left:8px}
+.qh .chev{transition:transform .2s;color:var(--mute);margin-left:auto;padding-left:10px}
+.q.closed .qh .chev{transform:rotate(-90deg)}
+.q.closed .qb{display:none}
+.qb{padding:0 14px 14px}
+.qstem{font-family:var(--serif);font-size:var(--fs-sub);line-height:1.45;margin:2px 0 14px}
+.qstem i{color:var(--mute);font-size:var(--fs-desc);display:block;margin-bottom:6px;font-style:normal;font-family:var(--ui)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{all:unset;box-sizing:border-box;width:100%;min-height:48px;padding:12px 14px;border:1.5px solid var(--line);background:var(--card2);border-radius:12px;font-size:16px;line-height:1.3;cursor:pointer;color:var(--ink);display:flex;align-items:center}
+.opt:active:not(:disabled){transform:scale(.99)}
+.opt:disabled{cursor:default}
+.opt.sel{border-color:var(--gold);background:#3b3320;box-shadow:0 0 0 2px rgba(255,194,75,.35)}
+.opt.ok{border-color:var(--ok);background:#143a29}
+.opt.ko{border-color:var(--ko);background:#43202a}
+.opt.reveal{border-color:var(--ok);border-style:dashed}
+.res{margin:14px 0 10px;font-size:16px;font-weight:600}
+.res.ok{color:var(--ok)} .res.ko{color:var(--ko)}
+.total{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border:1px solid var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.total span{color:var(--mute);font-size:var(--fs-desc)}
+.total b{font-family:var(--serif);font-size:24px;color:var(--gold)}
+.go{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;padding:14px;border-radius:12px;background:var(--gold);color:#201a08;font-weight:700;font-size:17px;cursor:pointer}
+.go:active{transform:scale(.99)}
+.end{background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:18px 16px;margin-top:6px;text-align:center}
+.end p.exit{font-family:var(--serif);font-size:var(--fs-sub);margin:0 0 16px;line-height:1.4}
+.end h3{margin:16px 0 8px;font-size:var(--fs-desc);color:var(--mute);font-weight:500;text-transform:uppercase;letter-spacing:1px}
+.bars{text-align:left;display:flex;flex-direction:column;gap:9px}
+.bar{display:grid;grid-template-columns:72px 1fr 44px;gap:8px;align-items:center;font-size:14px}
+.bar .t{height:10px;background:var(--card2);border-radius:99px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.bar em{font-style:normal;text-align:right;color:var(--mute)}
+.bar.me strong{color:var(--hot)}
+.wk{display:inline-block;margin-top:16px;font-size:var(--fs-desc);color:var(--mute)}
+.wk a{color:var(--gold)}
+.msg{text-align:center;color:var(--mute);margin:40px 0;line-height:1.5}
+.spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;margin:0 auto 14px;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+#cfg{margin-top:26px;text-align:center;font-size:12px;color:var(--mute);font-family:var(--ui)}
+#cfg a,#cfg label{color:var(--gold);text-decoration:underline;cursor:pointer}
+</style>
+<style id="cfg-style"></style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="o-Titolo">Diderotly</h1>
+    <p class="sub" id="o-Sottotitolo">Il gioco enciclopedico</p>
+    <p class="desc" id="o-Descrizione">Mettiti alla prova e vedi quante ne sai!</p>
+  </header>
+  <div id="app"></div>
+  <div id="cfg"></div>
+  <script type="text/plain" id="default-ini">
+; ===== Diderotly - impostazioni =====
+; Formato:  Oggetto=Didascalia | Font
+;  - Didascalia: il testo mostrato. "-" = testo variabile deciso dal gioco (si cambia solo il font).
+;  - Font: SERIF, SANS, oppure l'URL di Google Fonts, ad esempio:
+;        https://fonts.google.com/specimen/PT+Serif
+;    (basta incollare l'indirizzo della pagina del font; serve internet per scaricarlo)
+; Le righe che iniziano con ; sono commenti. Se togli una riga, vale il valore predefinito.
+
+[Oggetti]
+Titolo=Diderotly | SERIF
+Sottotitolo=Il gioco enciclopedico | SERIF
+Descrizione=Mettiti alla prova e vedi quante ne sai! | SANS
+Statistica1_etichetta=Partite giocate | SANS
+Statistica1_valore=- | SERIF
+Statistica2_etichetta=Risposte corrette | SANS
+Statistica2_valore=- | SERIF
+Statistica3_etichetta=Risposte per pagina | SANS
+Statistica3_valore=- | SERIF
+NumeroGiorno=Giorno | SANS
+PaginaDelGiorno=- | SERIF
+Categoria=- | SANS
+IntestazioneDomanda=Domanda | SERIF
+EsitoInIntestazione=- | SANS
+EtichettaDomanda=Completa la frase | SANS
+TestoDomanda=- | SERIF
+BottoniRisposta=- | SANS
+RisultatoGiusto=Giusto | SANS
+RisultatoSbagliato=Sbagliato | SANS
+PuntiTotali_etichetta=Punti totali | SANS
+PuntiTotali_valore=- | SERIF
+BottoneContinua=Continua | SANS
+TestoFinale=Hai completato il gioco per oggi! Ci vediamo domani! | SERIF
+TitoloStatisticheCategorie=Risposte corrette per categoria | SANS
+NomiCategorie=- | SANS
+PercentualiCategorie=- | SANS
+LinkApprofondisci=Approfondisci: | SANS
+MessaggioCaricamento=Sto scegliendo la pagina del giorno… | SANS
+MessaggioErrore=Non riesco a contattare Wikipedia. Controlla la connessione e riprova. | SANS
+DettaglioErrore=Dettaglio: | SANS
+BottoneRiprova=Riprova | SANS
+BottoneCaricaElenco=Carica ELENCO.txt | SANS
+</script>
+</main>
+
+<script>
+'use strict';
+/* =====================================================================
+   DIDEROTLY – gioco enciclopedico giornaliero (it.wikipedia.org)
+   Tutto lo stato (pagine già estratte, partite, punteggi) è salvato nel
+   localStorage del browser: un file HTML non può scrivere file accanto a sé.
+   ===================================================================== */
+
+// ==BEGIN CORE==
+const POOL_SIZE = 3000;
+const NQ = 7;
+const POINTS = [10, 20, 40, 80, 160, 320, 640];
+const CATS = ['Cultura', 'Natura', 'Scienza', 'Società', 'Tempo'];
+const API = 'https://it.wikipedia.org/w/api.php';
+const BLANK = '_____';
+
+const lc = s => s.toLocaleLowerCase('it');
+const rnd = n => Math.floor(Math.random() * n);
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ---------- Pulizia del testo e frasi ---------- */
+const STOP_SECTIONS = /^(Note|Voci correlate|Bibliografia|Collegamenti esterni|Altri progetti|Annotazioni|Riferimenti|Fonti)$/i;
+function extractSentences(raw) {
+  let t = raw.replace(/ /g, ' ').replace(/\[[^\]]*\]/g, '');
+  for (let i = 0; i < 3; i++) t = t.replace(/\([^()]*\)/g, '');
+  const out = [];
+  for (let line of t.split('\n')) {
+    line = line.replace(/\s+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').trim();
+    if (!line) continue;
+    if (line.length < 40 && !/[.!?»”"]$/.test(line)) { if (STOP_SECTIONS.test(line)) break; continue; }
+    if (!/[.!?»”"]$/.test(line)) continue;
+    for (const s of line.split(/(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ«“"])/)) {
+      const x = s.trim();
+      if (x.length >= 45 && x.length <= 230 && x.split(' ').length >= 8 && /[.!?»”"]$/.test(x)) out.push(x);
+    }
+  }
+  return out;
+}
+
+const CONNECT = new Set(['di', 'del', 'della', 'dei', 'degli', 'delle', 'de', 'dello', 'da', 'van', 'von']);
+const NOT_ENT = new Set(['Il', 'Lo', 'La', 'Le', 'I', 'Gli', 'Un', 'Una', 'Nel', 'Nella', 'Dopo', 'Durante', 'Tuttavia', 'Inoltre', 'Quando', 'Ma', 'Per', 'Con', 'In', 'Se', 'Come', 'Questo', 'Questa', 'Anche', 'Oggi', 'Nei', 'Nelle', 'Dal', 'Dalla']);
+const MONTHS = new Set(['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre']);
+const isCap = c => c.length >= 2 && /^[A-ZÀ-ÖØ-Þ][\p{L}\p{N}'’.-]*$/u.test(c);
+
+function parseWords(s) {
+  return s.split(' ').map(raw => {
+    const m = raw.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u);
+    let lead = m[1], core = m[2], trail = m[3];
+    const ap = core.match(/^([a-zà-ÿ]{1,6}['’])([A-ZÀ-ÖØ-Þ].*)$/u);
+    if (ap) { lead += ap[1]; core = ap[2]; }
+    return { raw, lead, core, trail };
+  });
+}
+function entitySpans(words) {
+  const spans = []; let i = 1;
+  while (i < words.length) {
+    if (!isCap(words[i].core)) { i++; continue; }
+    let j = i;
+    while (j + 1 < words.length) {
+      if (/[,;:.!?)»”"]/.test(words[j].trail)) break;
+      const n = words[j + 1];
+      if (isCap(n.core) && !/[«"“(]/.test(n.lead)) { j++; continue; }
+      if (CONNECT.has(n.core) && !n.trail && j + 2 < words.length && isCap(words[j + 2].core)) { j += 2; continue; }
+      break;
+    }
+    const txt = words.slice(i, j + 1).map((w, k) => (k ? w.lead.replace(/[^\p{L}'’]/gu, '') : '') + w.core).join(' ');
+    if (!(i === j && NOT_ENT.has(txt)) && !/^\d+$/.test(txt)) spans.push([i, j, txt]);
+    i = j + 1;
+  }
+  return spans;
+}
+function blankOut(words, i, j) {
+  const pre = words.slice(0, i).map(w => w.raw).join(' ');
+  const post = words.slice(j + 1).map(w => w.raw).join(' ');
+  return [pre, words[i].lead + BLANK + words[j].trail, post].filter(Boolean).join(' ');
+}
+
+/* ---------- Formattazione numeri ---------- */
+function parseIt(s) { return parseFloat(s.replace(/\./g, '').replace(',', '.')); }
+function fmtIt(n, orig) {
+  const dec = (orig.split(',')[1] || '').length;
+  const [ip, dp] = n.toFixed(dec).split('.');
+  const grouped = (orig.includes('.') || n >= 10000) ? ip.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : ip;
+  return dp ? grouped + ',' + dp : grouped;
+}
+
+/* ---------- Candidati domanda ---------- */
+function buildContext(title, text, sents, links) {
+  const titleWords = title.split(/[\s'’-]+/).filter(w => w.length > 3).map(lc);
+  const pool = new Map();
+  for (const s of sents) {
+    const w = parseWords(s);
+    for (const [, , t] of entitySpans(w)) pool.set(t, (pool.get(t) || 0) + 1);
+  }
+  for (const l of links) {
+    const t = l.replace(/\s*\(.*\)\s*$/, '').trim();
+    if (t && !t.includes(':') && !/^\d+$/.test(t) && t.length <= 45 && !pool.has(t)) pool.set(t, 0);
+  }
+  const linkSet = new Set(links.map(l => lc(l.replace(/\s*\(.*\)\s*$/, '').trim())));
+  const years = new Set((text.match(/\b(1\d{3}|20[0-2]\d)\b/g) || []).map(Number));
+  return { title, titleWords, pool, years, text, linkSet };
+}
+
+function buildCandidates(sents, ctx) {
+  const cands = [];
+  const N = Math.max(1, sents.length - 1);
+  sents.forEach((s, sIdx) => {
+    const words = parseWords(s);
+    const pos = sIdx / N;
+    const sl = lc(s);
+    // entità
+    for (const [i, j, txt] of entitySpans(words)) {
+      const el = lc(txt);
+      if (txt.length > 40) continue;
+      if (lc(ctx.title).includes(el) || el.includes(lc(ctx.title)) || ctx.titleWords.some(w => el.includes(w))) continue;
+      const freq = ctx.text.split(txt).length - 1;
+      if (!txt.includes(' ') && freq < 2 && !ctx.linkSet.has(el)) continue;
+      const d = 0.45 * pos + 0.35 * (1 - Math.min(freq, 12) / 12);
+      cands.push({ kind: 'ent', sentence: s, blanked: blankOut(words, i, j), answer: txt, d, sIdx });
+    }
+    // anni e numeri
+    words.forEach((w, k) => {
+      if (k === 0) return;
+      const core = w.core;
+      if (/^(1\d{3}|20[0-2]\d)$/.test(core) && words.filter(x => x.core === core).length === 1) {
+        cands.push({ kind: 'year', sentence: s, blanked: blankOut(words, k, k), answer: core, d: 0.45 * pos + 0.35 + 0.1, sIdx });
+      } else if (/^\d+(?:[.,]\d+)*$/.test(core) && !/^(1\d{3}|20[0-2]\d)$/.test(core)
+        && words.filter(x => x.core === core).length === 1
+        && !MONTHS.has(lc((words[k + 1] || {}).core || '')) && parseIt(core) >= 2) {
+        cands.push({ kind: 'num', sentence: s, blanked: blankOut(words, k, k), answer: core, d: 0.45 * pos + 0.35 + 0.2, sIdx });
+      }
+    });
+  });
+  return cands;
+}
+
+/* ---------- Distrattori ---------- */
+function distractors(c, n, ctx) {
+  const sl = lc(c.sentence), cl = lc(c.answer);
+  if (c.kind === 'year') {
+    const y = +c.answer, set = new Map();
+    const add = (v, bonus) => { if (v >= 1000 && v <= 2026 && v !== y && !sl.includes(String(v))) set.set(v, Math.abs(v - y) + bonus + Math.random() * 4); };
+    ctx.years.forEach(v => { if (Math.abs(v - y) <= 80) add(v, -3); });
+    for (let k = 1; k <= 14; k++) { add(y + k, 0); add(y - k, 0); }
+    for (const k of [18, 20, 25, 30]) { add(y + k, 6); add(y - k, 6); }
+    const r = [...set.entries()].sort((a, b) => a[1] - b[1]).slice(0, n).map(e => String(e[0]));
+    return r.length === n ? r : null;
+  }
+  if (c.kind === 'num') {
+    const v = parseIt(c.answer), set = new Map();
+    const isInt = Number.isInteger(v), dec = (c.answer.split(',')[1] || '').length;
+    const sig = Math.min(3, Math.max(2, String(Math.round(v)).replace(/0+$/, '').length));
+    const mags = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.abs(v) || 1)) - sig + 1));
+    const add = x => {
+      if (dec === 0 && isInt) x = Math.round(x / mags) * mags;
+      else x = +x.toFixed(dec);
+      if (!(x >= 1) || x === v) return;
+      const s = fmtIt(x, c.answer);
+      if (s !== c.answer && !sl.includes(lc(s))) set.set(s, Math.abs(Math.log(x / v)) + Math.random() * 0.25);
+    };
+    if (v < 25 && isInt) { for (let k = 1; k <= 10; k++) { add(v + k); add(v - k); } }
+    else for (const f of [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.2, 1.3, 1.5, 1.7, 2, 2.5, 3]) add(v * f);
+    const r = [...set.entries()].sort((a, b) => a[1] - b[1]).slice(0, n).map(e => e[0]);
+    return r.length === n ? r : null;
+  }
+  // entità: preferisce elementi della stessa pagina, stessa lunghezza in parole
+  const cwc = c.answer.split(' ').length, scored = [];
+  for (const [e, cnt] of ctx.pool) {
+    const el = lc(e);
+    if (el === cl || el.includes(cl) || cl.includes(el) || sl.includes(el)) continue;
+    if (ctx.titleWords.some(w => el.includes(w)) || el.length > 45) continue;
+    const sc = Math.abs(e.split(' ').length - cwc) * 1.5 + Math.abs(e.length - c.answer.length) / 12 - (cnt > 0 ? 0.6 : 0) - (ctx.linkSet.has(el) ? 1.5 : 0) + Math.random() * 1.2;
+    scored.push([sc, e]);
+  }
+  scored.sort((a, b) => a[0] - b[0]);
+  const r = scored.slice(0, n).map(x => x[1]);
+  return r.length === n ? r : null;
+}
+function validQuestion(c, ds) {
+  const all = [c.answer, ...ds].map(lc);
+  if (new Set(all).size !== all.length) return false;
+  return ds.every(d => !lc(d).includes(lc(c.answer)) && !lc(c.answer).includes(lc(d)));
+}
+
+/* ---------- Selezione delle 7 domande (dalla più facile alla più difficile) ---------- */
+function pickQuestions(cands, ctx) {
+  const bySent = new Set(cands.map(c => c.sIdx));
+  if (bySent.size < NQ || cands.length < NQ) return null;
+  cands.sort((a, b) => a.d - b.d);
+  let best = null, bestPen = 1e9;
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const chosen = [], usedS = new Set(), usedA = [];
+    let ok = true;
+    for (let b = 0; b < NQ && ok; b++) {
+      const lo = Math.floor(b * cands.length / NQ), hi = Math.max(lo + 1, Math.floor((b + 1) * cands.length / NQ));
+      const centre = (lo + hi) / 2;
+      const order = shuffle(cands.slice(lo, hi)).concat(
+        cands.map((c, i) => [Math.abs(i - centre), c]).sort((x, y) => x[0] - y[0]).map(x => x[1]));
+      let got = null;
+      for (const c of order) {
+        if (usedS.has(c.sIdx)) continue;
+        const al = lc(c.answer);
+        if (usedA.some(a => a === al || a.includes(al) || al.includes(a))) continue;
+        const ds = distractors(c, b + 1, ctx);
+        if (!ds || !validQuestion(c, ds)) continue;
+        got = { c, ds }; break;
+      }
+      if (!got) ok = false; else { chosen.push(got); usedS.add(got.c.sIdx); usedA.push(lc(got.c.answer)); }
+    }
+    if (!ok) continue;
+    let pen = 0;
+    chosen.forEach((x, i) => chosen.forEach((y, j) => { if (i !== j && lc(x.c.sentence).includes(lc(y.c.answer))) pen++; }));
+    if (pen < bestPen) { best = chosen; bestPen = pen; if (!pen) break; }
+  }
+  if (!best) return null;
+  return best.map(({ c, ds }) => {
+    const options = shuffle([c.answer, ...ds]);
+    return { stem: 'Completa la frase', text: c.blanked, options, correct: options.indexOf(c.answer), kind: c.kind };
+  });
+}
+
+/* ---------- Categoria ---------- */
+const KW = {
+  Cultura: ['film', 'cinema', 'music', 'cantant', 'attor', 'attrice', 'romanz', 'scrittor', 'pittor', 'artist', 'letteratur', 'album', 'canzon', 'televisi', 'teatro', 'videogioc', 'fumett', 'anime', 'poet', 'band ', 'regist', 'serie ', 'opera', 'museo', 'architett', 'mitolog', 'compositor', 'rapper', 'personaggi'],
+  Natura: ['animal', 'pianta', 'mammifer', 'uccell', 'pesc', 'specie', 'fiume', 'lago', 'montagn', 'isola', 'vulcan', 'clima', 'oceano', 'foresta', 'insett', 'rettil', 'fiori', 'minerale', 'deserto', 'ambiente', 'ecolog', 'tassonom', 'geologi', 'terremot', 'fauna', 'flora'],
+  Scienza: ['scienz', 'fisic', 'chimic', 'matematic', 'biolog', 'medicin', 'informatic', 'tecnolog', 'astronom', 'ingegner', 'malatti', 'virus', 'elettr', 'software', 'computer', 'genetic', 'farmac', 'psicolog', 'pianeta', 'galassi', 'sistema operativo', 'internet', 'programmazione', 'satellit', 'atom', 'molecol', 'inventor', 'filosof'],
+  Società: ['politic', 'president', 'governo', 'stato', 'partito', 'economi', 'azienda', 'societ', 'sport', 'calcio', 'atlet', 'calciator', 'religion', 'diritto', 'legge', 'città', 'comune', 'popolazione', 'lingua', 'istituzion', 'ministr', 'organizzazion', 'cestist', 'tennis', 'ciclis', 'pilota', 'campionato', 'nazione', 'imprenditor', 'chiesa', 'papa'],
+  Tempo: ['guerra', 'battaglia', 'impero', 'rivoluzion', 'secolo', 'medioev', 'dinasti', 'storia', 'anno', 'decennio', 'calendario', 'giorno', 'mese', 'epoca', 'antica', 'romano', 'regno', 'crisi', 'evento', 'cronolog', 'olimpiadi', 'anni '],
+};
+function classify(categories, text) {
+  const catStr = lc(categories.join(' | ')), lead = lc(text.slice(0, 500));
+  const score = {}; CATS.forEach(k => score[k] = 0);
+  for (const k of CATS) for (const w of KW[k]) {
+    if (catStr.includes(w)) score[k] += 2;
+    if (lead.includes(w)) score[k] += 1;
+  }
+  if (/\b(anni|decenni|secoli|calendario|mesi|giorni)\b/.test(catStr) || /^\d{1,4}(\s|$)/.test(lead.trim())) score.Tempo += 6;
+  let best = 'Cultura', bs = 0;
+  for (const k of CATS) if (score[k] > bs) { bs = score[k]; best = k; }
+  return best;
+}
+
+/* ---------- Dalla risposta dell'API a una pagina di gioco ---------- */
+function buildGame(page) {
+  const cats = (page.categories || []).map(c => c.title.replace(/^Categoria:/, ''));
+  if (cats.some(c => /pornograf/i.test(c))) return null;
+  const text = page.extract || '';
+  const sents = extractSentences(text);
+  if (sents.length < 12) return null;
+  const links = (page.links || []).map(l => l.title);
+  const ctx = buildContext(page.title, text, sents, links);
+  const q = pickQuestions(buildCandidates(sents, ctx), ctx);
+  if (!q) return null;
+  return { title: page.title, cat: classify(cats, text), q };
+}
+// ==END CORE==
+
+/* ---------- Rete ---------- */
+async function getJSON(url) {
+  let r;
+  try { r = await fetch(url); } catch (e) { throw new Error('connessione bloccata o assente (' + (e.message || e) + ')'); }
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+function badTitle(t) { return t.includes(':') || t === 'Pagina_principale' || t.startsWith('Speciale') || t.startsWith('-'); }
+
+async function buildPool() {
+  const now = new Date(), months = []; let firstErr = '';
+  for (let i = 1; i <= 14; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push([d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0')]);
+  }
+  const lists = await Promise.all(months.map(async ([y, m]) => {
+    try { return (await getJSON(`https://wikimedia.org/api/rest_v1/metrics/pageviews/top/it.wikipedia/all-access/${y}/${m}/all-days`)).items[0].articles; }
+    catch (e) { firstErr = firstErr || ('wikimedia.org: ' + e.message); return []; }
+  }));
+  const tot = new Map();
+  for (const arr of lists) for (const a of arr) if (!badTitle(a.article)) tot.set(a.article, (tot.get(a.article) || 0) + a.views);
+  let pool = [...tot.entries()].sort((a, b) => b[1] - a[1]).slice(0, POOL_SIZE).map(e => e[0].replace(/_/g, ' '));
+  if (pool.length >= 500) return { pool, partial: false };
+  // piano B: pagine più viste recenti dall'API di it.wikipedia.org (elenco più corto)
+  try {
+    const j = await getJSON(API + '?action=query&format=json&formatversion=2&origin=*&list=mostviewed&pvimlimit=500');
+    const t = (j.query.mostviewed || []).map(x => x.title).filter(x => !badTitle(x));
+    if (t.length >= 30) return { pool: t, partial: true };
+  } catch (e) { firstErr = firstErr || ('it.wikipedia.org: ' + e.message); }
+  throw new Error('Elenco pagine non disponibile. ' + (firstErr || 'risposta vuota'));
+}
+async function fetchPage(title) {
+  const url = API + '?action=query&format=json&formatversion=2&origin=*&redirects=1'
+    + '&prop=extracts|categories|links&explaintext=1&exsectionformat=plain&cllimit=max&clshow=!hidden'
+    + '&pllimit=max&plnamespace=0&titles=' + encodeURIComponent(title);
+  let j;
+  try { j = await getJSON(url); } catch (e) { throw new Error('it.wikipedia.org: ' + e.message); }
+  const p = j.query && j.query.pages && j.query.pages[0];
+  return p && !p.missing ? p : null;
+}
+
+/* ---------- Stato persistente ---------- */
+const KEY = 'diderotly_v1';
+let mem = null;
+function load() {
+  try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) { }
+  return mem || { pool: null, used: [], cycle: 1, days: {} };
+}
+let S = load();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { mem = S; } }
+
+/* ---------- Giorno di gioco: cambia alle 00:01 ---------- */
+const p2 = n => String(n).padStart(2, '0');
+function dayKey() {
+  const d = new Date(Date.now() - 60000);
+  return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+}
+function msToRefresh() {
+  const n = new Date(), nx = new Date(n.getFullYear(), n.getMonth(), n.getDate(), 0, 1, 0, 0);
+  if (nx <= n) nx.setDate(nx.getDate() + 1);
+  return nx - n;
+}
+
+async function createDay() {
+  if (!S.pool || S.poolPartial) {
+    try { const r = await buildPool(); S.pool = r.pool; S.poolPartial = r.partial; save(); }
+    catch (e) { if (!S.pool) throw e; }
+  }
+  for (let attempt = 0; attempt < 40; attempt++) {
+    let used = new Set(S.used);
+    let free = S.pool.filter(t => !used.has(t));
+    if (!free.length) { S.used = []; S.cycle++; used = new Set(); free = S.pool.slice(); save(); }
+    const title = free[rnd(free.length)];
+    const page = await fetchPage(title);          // se fallisce (rete) non consumiamo la pagina
+    const game = page ? buildGame(page) : null;
+    S.used.push(title); save();
+    if (game) return { n: Object.keys(S.days).length + 1, title: game.title, cat: game.cat, q: game.q, answers: [], step: 0, cycle: S.cycle };
+  }
+  throw new Error('no page');
+}
+
+/* ---------- Statistiche ---------- */
+function stats() {
+  const ds = Object.values(S.days);
+  const g = ds.length; let c = 0;
+  const cat = {}; CATS.forEach(k => cat[k] = { g: 0, c: 0 });
+  ds.forEach(d => { const k = d.answers.filter(a => a.ok).length; c += k; cat[d.cat].g++; cat[d.cat].c += k; });
+  return { g, pct: g ? c / (g * NQ) : 0, avg: g ? c / g : 0, cat };
+}
+const fmtPct = x => Math.round(x * 100) + '%';
+const fmtAvg = x => x.toLocaleString('it-IT', { maximumFractionDigits: 1 });
+const isOver = d => d.answers.length === NQ || (d.answers.length > 0 && !d.answers[d.answers.length - 1].ok);
+
+/* ---------- Interfaccia ---------- */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    const v = attrs[k];
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(c)); }
+  return e;
+}
+let ui = { open: new Set(), key: null };
+
+
+/* ---------- Impostazioni (setting.ini) ---------- */
+const STACK = { SERIF: 'Georgia,"Times New Roman",serif', SANS: 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif' };
+const SEL = {
+  Titolo: 'h1', Sottotitolo: '.sub', Descrizione: '.desc',
+  Statistica1_valore: '.stat:nth-child(1) b', Statistica1_etichetta: '.stat:nth-child(1) span',
+  Statistica2_valore: '.stat:nth-child(2) b', Statistica2_etichetta: '.stat:nth-child(2) span',
+  Statistica3_valore: '.stat:nth-child(3) b', Statistica3_etichetta: '.stat:nth-child(3) span',
+  NumeroGiorno: '.day', PaginaDelGiorno: 'h2.page', Categoria: '.cat',
+  IntestazioneDomanda: '.qh', EsitoInIntestazione: '.qh small', EtichettaDomanda: '.qstem i', TestoDomanda: '.qstem',
+  BottoniRisposta: '.opt', RisultatoGiusto: '.res', RisultatoSbagliato: '.res',
+  PuntiTotali_etichetta: '.total span', PuntiTotali_valore: '.total b', BottoneContinua: '.q .go',
+  TestoFinale: '.end .exit', TitoloStatisticheCategorie: '.end h3', NomiCategorie: '.bar strong', PercentualiCategorie: '.bar em',
+  LinkApprofondisci: '.wk', MessaggioCaricamento: '.msg', MessaggioErrore: '.msg', DettaglioErrore: '.msg .det',
+  BottoneRiprova: '.msg .rip', BottoneCaricaElenco: '.msg .elenco'
+};
+function parseIni(txt) {
+  const o = {};
+  for (let l of txt.split(/\r?\n/)) {
+    l = l.trim();
+    if (!l || l[0] === ';' || l[0] === '#' || l[0] === '[') continue;
+    const i = l.indexOf('='); if (i < 1) continue;
+    const k = l.slice(0, i).trim(), v = l.slice(i + 1), j = v.lastIndexOf('|');
+    o[k] = { cap: (j < 0 ? v : v.slice(0, j)).trim(), font: (j < 0 ? '' : v.slice(j + 1)).trim() };
+  }
+  return o;
+}
+const DEF = parseIni(document.getElementById('default-ini').textContent);
+let CFG = DEF, CFG_SRC = 'predefinite';
+function cap(k) {
+  const c = CFG[k] && CFG[k].cap;
+  return c && c !== '-' ? c : (DEF[k] ? DEF[k].cap : '');
+}
+function googleFamily(v) {
+  const m = v.match(/fonts\.google\.com\/specimen\/([^/?#]+)/i);
+  if (m) { try { return decodeURIComponent(m[1]).replace(/\+/g, ' '); } catch (e) { return m[1].replace(/\+/g, ' '); } }
+  if (!v || /^(SERIF|SANS)$/i.test(v) || /^https?:/i.test(v)) return null;
+  return v;   // nome semplice, es. "PT Serif"
+}
+function applySettings() {
+  const fams = new Set(); let css = '';
+  for (const k in SEL) {
+    const v = (CFG[k] && CFG[k].font) || DEF[k].font;
+    const generic = STACK[(DEF[k].font || 'SANS').toUpperCase()] || STACK.SANS;
+    const fam = googleFamily(v); let ff;
+    if (fam) { fams.add(fam); ff = '"' + fam.replace(/["\\]/g, '') + '",' + generic; }
+    else if (/^SERIF$/i.test(v)) ff = STACK.SERIF;
+    else if (/^SANS$/i.test(v)) ff = STACK.SANS;
+    else ff = generic;
+    css += SEL[k] + '{font-family:' + ff + ' !important}\n';
+  }
+  $('#cfg-style').textContent = css;
+  document.querySelectorAll('link[data-gf]').forEach(e => e.remove());
+  fams.forEach(f => {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet'; l.dataset.gf = '1';
+    l.href = 'https://fonts.googleapis.com/css?family=' + encodeURIComponent(f).replace(/%20/g, '+') + ':400,400i,700,700i&display=swap';
+    document.head.append(l);
+  });
+  $('#o-Titolo').textContent = cap('Titolo'); document.title = cap('Titolo');
+  $('#o-Sottotitolo').textContent = cap('Sottotitolo');
+  $('#o-Descrizione').textContent = cap('Descrizione');
+}
+async function loadSettings() {
+  let parsed = null, src = 'predefinite';
+  try {                                   // 1) setting.ini accanto all'HTML (solo se servito via http/https)
+    const r = await fetch('setting.ini?' + Date.now(), { cache: 'no-store' });
+    if (r.ok) { const p = parseIni(await r.text()); if (Object.keys(p).some(k => DEF[k])) { parsed = p; src = 'setting.ini'; } }
+  } catch (e) { }
+  if (!parsed) {                          // 2) copia caricata a mano e salvata nel browser
+    try { const t = localStorage.getItem('diderotly_ini'); if (t) { parsed = parseIni(t); src = 'file caricato'; } } catch (e) { }
+  }
+  CFG = Object.assign({}, DEF, parsed || {}); CFG_SRC = src;   // 3) altrimenti valori incorporati
+  applySettings(); renderCfg();
+}
+function refreshView() { if (S.days[dayKey()]) render(); }
+function renderCfg() {
+  $('#cfg').replaceChildren('Impostazioni: ' + CFG_SRC + ' · ',
+    h('label', null, 'carica setting.ini', h('input', {
+      type: 'file', accept: '.ini,.txt,text/plain', style: 'display:none',
+      onchange: ev => {
+        const f = ev.target.files[0]; if (!f) return;
+        const rd = new FileReader();
+        rd.onload = async () => {
+          try { localStorage.setItem('diderotly_ini', String(rd.result)); } catch (e) { }
+          await loadSettings(); refreshView();
+        };
+        rd.readAsText(f);
+      }
+    })),
+    ' · ', h('a', { href: '#', onclick: async e => { e.preventDefault(); try { localStorage.removeItem('diderotly_ini'); } catch (_) { } await loadSettings(); refreshView(); } }, 'ripristina'));
+}
+
+function showLoading(t) { $('#app').replaceChildren(h('div', { class: 'msg' }, h('div', { class: 'spin' }), t)); }
+function parseElenco(txt) {
+  const out = [], seen = new Set();
+  for (let l of txt.split(/\r?\n/)) {
+    l = l.trim(); if (!l) continue;
+    const i = l.indexOf('/wiki/');
+    if (i >= 0) l = l.slice(i + 6);
+    try { l = decodeURIComponent(l); } catch (e) { }
+    l = l.split('#')[0].replace(/_/g, ' ').trim();
+    if (!l || badTitle(l.replace(/ /g, '_')) || seen.has(l)) continue;
+    seen.add(l); out.push(l);
+  }
+  return out.slice(0, POOL_SIZE);
+}
+function loadElenco(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    const pool = parseElenco(String(rd.result));
+    if (pool.length < 50) { alert('ELENCO.txt non valido: servono almeno 50 righe (una pagina o un URL per riga).'); return; }
+    S.pool = pool; S.poolPartial = false; save(); start();
+  };
+  rd.readAsText(file);
+}
+function showError(e) {
+  $('#app').replaceChildren(h('div', { class: 'msg' }, cap('MessaggioErrore'),
+    h('div', { class: 'det', style: 'margin-top:12px;font-size:12px;opacity:.8;word-break:break-word' }, cap('DettaglioErrore') + ' ' + ((e && e.message) || e)),
+    h('div', { style: 'margin-top:18px' }, h('button', { class: 'go rip', onclick: start }, cap('BottoneRiprova'))),
+    h('div', { style: 'margin-top:12px' }, h('label', { class: 'go elenco', style: 'background:var(--card2);color:var(--ink);cursor:pointer' }, cap('BottoneCaricaElenco'),
+      h('input', { type: 'file', accept: '.txt,text/plain', style: 'display:none', onchange: ev => ev.target.files[0] && loadElenco(ev.target.files[0]) })))));
+}
+
+function answer(day, qi, sel) {
+  if (day.answers[qi]) return;
+  day.answers[qi] = { sel, ok: sel === day.q[qi].correct };
+  save(); render();
+}
+function next(day, qi) {
+  day.step = qi + 1; save();
+  ui.open.delete(qi); ui.open.add(qi + 1);
+  render();
+  const el = document.getElementById('q' + (qi + 1));
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function render() {
+  const key = dayKey(), day = S.days[key];
+  if (!day) return;
+  if (ui.key !== key) { ui = { open: new Set([day.step]), key }; }
+  const st = stats(), over = isOver(day);
+  const app = h('div', null);
+
+  app.append(
+    h('div', { class: 'stats' },
+      h('div', { class: 'stat' }, h('b', null, String(st.g)), h('span', null, cap('Statistica1_etichetta'))),
+      h('div', { class: 'stat' }, h('b', null, fmtPct(st.pct)), h('span', null, cap('Statistica2_etichetta'))),
+      h('div', { class: 'stat' }, h('b', null, fmtAvg(st.avg)), h('span', null, cap('Statistica3_etichetta')))),
+    h('p', { class: 'day' }, cap('NumeroGiorno') + ' ' + day.n),
+    h('h2', { class: 'page' }, day.title),
+    h('span', { class: 'cat' }, day.cat));
+
+  let total = 0;
+  day.q.forEach((q, i) => {
+    if (i > day.step) return;
+    const a = day.answers[i];
+    const pts = a && a.ok ? POINTS[i] : 0;
+    total += pts;
+    const open = ui.open.has(i);
+    const sec = h('section', { class: 'q' + (open ? '' : ' closed'), id: 'q' + i });
+    const head = h('button', {
+      class: 'qh', 'aria-expanded': String(open),
+      onclick: () => { ui.open.has(i) ? ui.open.delete(i) : ui.open.add(i); render(); }
+    }, h('span', null, cap('IntestazioneDomanda') + ' ' + (i + 1),
+      a ? h('small', { style: 'color:var(--' + (a.ok ? 'ok' : 'ko') + ')' }, a.ok ? '✓ +' + pts : '✗') : null),
+      h('span', { class: 'chev' }, '▾'));
+    const body = h('div', { class: 'qb' });
+    body.append(h('p', { class: 'qstem' }, h('i', null, cap('EtichettaDomanda')), '«' + q.text + '»'));
+    body.append(h('div', { class: 'opts' }, q.options.map((o, oi) => {
+      let cls = 'opt';
+      if (a) {
+        if (oi === a.sel) cls += ' sel ' + (a.ok ? 'ok' : 'ko');
+        else if (!a.ok && oi === q.correct) cls += ' reveal';
+      }
+      return h('button', { class: cls, disabled: !!a, onclick: () => answer(day, i, oi) }, o);
+    })));
+    if (a) {
+      body.append(
+        h('p', { class: 'res ' + (a.ok ? 'ok' : 'ko') }, (a.ok ? cap('RisultatoGiusto') : cap('RisultatoSbagliato')) + ' · +' + pts + ' punti'),
+        h('div', { class: 'total' }, h('span', null, cap('PuntiTotali_etichetta')), h('b', null, String(total))));
+      if (a.ok && i < NQ - 1 && day.step === i) body.append(h('button', { class: 'go', onclick: () => next(day, i) }, cap('BottoneContinua')));
+    }
+    sec.append(head, body);
+    app.append(sec);
+  });
+
+  if (over) {
+    const bars = CATS.map(k => {
+      const c = st.cat[k], p = c.g ? c.c / (c.g * NQ) : 0;
+      return h('div', { class: 'bar' + (k === day.cat ? ' me' : '') },
+        h('strong', null, k), h('div', { class: 't' }, h('i', { style: 'width:' + Math.round(p * 100) + '%' })),
+        h('em', null, c.g ? fmtPct(p) : '–'));
+    });
+    app.append(h('div', { class: 'end' },
+      h('p', { class: 'exit' }, cap('TestoFinale')),
+      h('h3', null, cap('TitoloStatisticheCategorie')),
+      h('div', { class: 'bars' }, bars),
+      h('div', { class: 'wk' }, cap('LinkApprofondisci') + ' ',
+        h('a', { href: 'https://it.wikipedia.org/wiki/' + encodeURIComponent(day.title.replace(/ /g, '_')), target: '_blank', rel: 'noopener' }, day.title))));
+  }
+  $('#app').replaceChildren(app);
+}
+
+let timer = null, starting = false;
+async function start() {
+  if (starting) return; starting = true;
+  try {
+    const key = dayKey();
+    if (!S.days[key]) {
+      showLoading(cap('MessaggioCaricamento'));
+      try { S.days[key] = await createDay(); save(); }
+      catch (e) { showError(e); return; }
+    }
+    render();
+  } finally {
+    starting = false;
+    clearTimeout(timer);
+    timer = setTimeout(start, msToRefresh() + 300);
+  }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ui.key && ui.key !== dayKey()) start(); });
+loadSettings().then(start);
+</script>
+</body>
+</html>
