@@ -297,9 +297,9 @@ def cmd_scarica(a):
         if tot >= MAX_CARATTERI:
             break
     intro = sum(len(x) for t, ps in tenute if t == 'Introduzione' for x in ps)
-    if tot < MIN_CARATTERI or intro < 250:
+    if tot < MIN_CARATTERI or intro < 60:
         scarta_candidato(f'testo troppo breve ({tot} caratteri, introduzione {intro})')
-    link = 'https://it.wikipedia.org/wiki/' + urllib.parse.quote(titolo.replace(' ', '_'))
+    link = 'https://it.wikipedia.org/wiki/' + urllib.parse.quote(titolo.replace(' ', '_'), safe="()',")
     righe = [f'# {titolo}', f'Fonte: {link}', '']
     for t, ps in tenute:
         righe.append(f'## {t}')
