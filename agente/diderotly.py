@@ -153,10 +153,14 @@ def salva_sessione(s):
 # ---------------------------------------------------------------- stato
 def cmd_stato(a):
     os.makedirs(LAV, exist_ok=True)
-    for f in os.listdir(LAV):                      # nuova esecuzione: lavoro pulito
-        os.remove(os.path.join(LAV, f))
-    s = sessione()
-    salva_sessione(s)
+    s = leggi_json(SESSIONE, None)
+    vecchia = s and (ora_roma() - dt.datetime.fromisoformat(s['inizio'])).total_seconds() > 6 * 3600
+    if not s or s.get('registrato') or vecchia:      # nuova esecuzione: lavoro pulito
+        for f in os.listdir(LAV):
+            os.remove(os.path.join(LAV, f))
+        s = sessione()
+        salva_sessione(s)
+    # se «stato» viene richiamato nella stessa esecuzione, la sessione in corso resta com'è
     g = giorno_di_gioco()
     oggi, domani = g.isoformat(), (g + dt.timedelta(days=1)).isoformat()
     ruotato = False
@@ -561,6 +565,9 @@ CAMPI = ['esecuzione', 'durata_min', 'partite', 'voci', 'scartate', 'tentativi_v
 
 def cmd_registro(a):
     s = sessione()
+    if s.get('registrato'):                          # una sola riga di registro per esecuzione
+        print(s.get('report', 'Esecuzione già registrata.'))
+        return
     fine = ora_roma()
     inizio = dt.datetime.fromisoformat(s['inizio'])
     durata = round((fine - inizio).total_seconds() / 60, 1)
@@ -585,21 +592,27 @@ def cmd_registro(a):
     def somma(rr, k, tipo=float):
         return sum(tipo(r[k] or 0) for r in rr)
 
-    print('## Report Diderotly\n')
+    out = []
+    out.append('## Report Diderotly\n')
     for p in s['partite']:
-        print(f'- Partita del {dt.date.fromisoformat(p["data"]):%d/%m/%Y}: **{p["voce"]}** ({p["categoria"]}), '
+        out.append(f'- Partita del {dt.date.fromisoformat(p["data"]):%d/%m/%Y}: **{p["voce"]}** ({p["categoria"]}), '
               f'difficoltà {" → ".join(f"{d:g}" for d in p["difficolta"])}')
     for x in s['scartate']:
-        print(f'- Voce scartata: {x["voce"]} ({x["motivo"]})')
-    print(f'- Esito: {a.esito}' + (f' · {riga["note"]}' if riga['note'] else ''))
-    print('\n| Consumo | Questa esecuzione | Ultimi 7 giorni |\n|---|---|---|')
-    print(f'| Esecuzioni | 1 | {len(sett)} |')
-    print(f'| Partite preparate | {riga["partite"]} | {int(somma(sett, "partite", int))} |')
-    print(f'| Durata | {durata:g} min | {somma(sett, "durata_min"):g} min |')
-    print(f'| Testo letto | {s["caratteri_letti"]:,} caratteri | {int(somma(sett, "caratteri_letti", int)):,} caratteri |'.replace(',', '.'))
-    print(f'| Token stimati (parte variabile) | ~{token:,} | ~{int(somma(sett, "token_stimati", int)):,} |'.replace(',', '.'))
-    print('\nLa stima conta solo il testo letto e scritto per le domande; il consumo reale del piano '
+        out.append(f'- Voce scartata: {x["voce"]} ({x["motivo"]})')
+    out.append(f'- Esito: {a.esito}' + (f' · {riga["note"]}' if riga['note'] else ''))
+    out.append('\n| Consumo | Questa esecuzione | Ultimi 7 giorni |\n|---|---|---|')
+    out.append(f'| Esecuzioni | 1 | {len(sett)} |')
+    out.append(f'| Partite preparate | {riga["partite"]} | {int(somma(sett, "partite", int))} |')
+    out.append(f'| Durata | {durata:g} min | {somma(sett, "durata_min"):g} min |')
+    out.append(f'| Testo letto | {s["caratteri_letti"]:,} caratteri | {int(somma(sett, "caratteri_letti", int)):,} caratteri |'.replace(',', '.'))
+    out.append(f'| Token stimati (parte variabile) | ~{token:,} | ~{int(somma(sett, "token_stimati", int)):,} |'.replace(',', '.'))
+    out.append('\nLa stima conta solo il testo letto e scritto per le domande; il consumo reale del piano '
           '(che include anche il lavoro della sessione) è in claude.ai > Impostazioni > Utilizzo.')
+    report = '\n'.join(out)
+    s['registrato'] = True
+    s['report'] = report
+    salva_sessione(s)
+    print(report)
 
 
 # ---------------------------------------------------------------- main

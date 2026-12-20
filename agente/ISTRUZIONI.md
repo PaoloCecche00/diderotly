@@ -77,3 +77,7 @@ python3 agente/diderotly.py registro --esito ok
 Poi committa e pubblica anche `agente/registro.csv` (stesso procedimento del punto 3).
 Chiudi l'esecuzione riportando nel messaggio finale il report stampato dal comando, così
 com'è.
+
+Il registro va scritto una sola volta per esecuzione: dopo `registro` non rilanciare
+`stato` né rifare la procedura per controllo. Se ti serve rileggere il report, rilancia
+`registro`: lo ristampa senza aggiungere righe.
