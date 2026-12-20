@@ -17,6 +17,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);-webkit-text-size-adjust:100%}
 body{min-height:100vh;min-height:100dvh}
+body{background-color:var(--bg);background-image:radial-gradient(120% 60% at 50% 0%,rgba(255,194,75,.13),transparent 60%),radial-gradient(90% 50% at 50% 100%,rgba(255,122,89,.09),transparent 65%),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22140%22%20height%3D%22170%22%20viewBox%3D%220%200%20140%20170%22%3E%3Cg%20font-family%3D%22Georgia%2CTimes%20New%20Roman%2Cserif%22%20fill%3D%22%23f3ead8%22%20fill-opacity%3D%220.07%22%3E%3Ctext%20x%3D%2214%22%20y%3D%2226%22%20transform%3D%22rotate%28-12%2014%2026%29%22%20font-size%3D%2226%22%3EA%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%2220%22%20transform%3D%22rotate%2810%2074%2020%29%22%20font-size%3D%2222%22%3E%CE%A9%3C%2Ftext%3E%3Ctext%20x%3D%2244%22%20y%3D%2262%22%20transform%3D%22rotate%280%2044%2062%29%22%20font-size%3D%2224%22%3E%C2%A7%3C%2Ftext%3E%3Ctext%20x%3D%22100%22%20y%3D%2254%22%20transform%3D%22rotate%2814%20100%2054%29%22%20font-size%3D%2226%22%3E%3F%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%22100%22%20transform%3D%22rotate%28-8%2018%20100%29%22%20font-size%3D%2222%22%3E1%3C%2Ftext%3E%3Ctext%20x%3D%2270%22%20y%3D%22104%22%20transform%3D%22rotate%288%2070%20104%29%22%20font-size%3D%2228%22%3E%26amp%3B%3C%2Ftext%3E%3Ctext%20x%3D%22104%22%20y%3D%22106%22%20transform%3D%22rotate%28-10%20104%20106%29%22%20font-size%3D%2220%22%3E%C3%A9%3C%2Ftext%3E%3Ctext%20x%3D%2234%22%20y%3D%22128%22%20transform%3D%22rotate%286%2034%20128%29%22%20font-size%3D%2222%22%3E%CE%A8%3C%2Ftext%3E%3Ctext%20x%3D%2292%22%20y%3D%22150%22%20transform%3D%22rotate%280%2092%20150%29%22%20font-size%3D%2220%22%3E%25%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-attachment:fixed,fixed,scroll;background-repeat:no-repeat,no-repeat,repeat}
+
 main{max-width:480px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
 header{text-align:center;margin-bottom:18px}
 h1,h2{font-family:var(--serif);font-size:var(--fs-title);line-height:1.1;margin:0;font-weight:700;overflow-wrap:anywhere}
@@ -145,22 +147,72 @@ const BLANK = '_____';
 
 const lc = s => s.toLocaleLowerCase('it');
 const rnd = n => Math.floor(Math.random() * n);
+const lerp = (a, b, t) => a + (b - a) * t;
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-/* ---------- Pulizia del testo e frasi ---------- */
+/* ---------- Dizionari: liste ordinate per affinità (voci vicine = voci simili) ---------- */
+const L = s => s.split('|');
+const NATIONS = L("Italia|Francia|Spagna|Portogallo|Germania|Austria|Svizzera|Belgio|Paesi Bassi|Lussemburgo|Regno Unito|Irlanda|Islanda|Norvegia|Svezia|Finlandia|Danimarca|Polonia|Repubblica Ceca|Slovacchia|Ungheria|Romania|Bulgaria|Grecia|Croazia|Slovenia|Serbia|Bosnia ed Erzegovina|Albania|Montenegro|Ucraina|Russia|Bielorussia|Lituania|Lettonia|Estonia|Moldavia|Turchia|Cipro|Malta|Cina|Giappone|Corea del Sud|Corea del Nord|Mongolia|India|Pakistan|Bangladesh|Nepal|Indonesia|Filippine|Vietnam|Thailandia|Malesia|Singapore|Iran|Iraq|Israele|Arabia Saudita|Siria|Giordania|Libano|Afghanistan|Kazakistan|Egitto|Libia|Tunisia|Algeria|Marocco|Nigeria|Etiopia|Kenya|Sudafrica|Ghana|Senegal|Tanzania|Uganda|Angola|Stati Uniti|Canada|Messico|Cuba|Brasile|Argentina|Cile|Perù|Colombia|Venezuela|Uruguay|Bolivia|Paraguay|Ecuador|Australia|Nuova Zelanda");
+const CITIES = L("Roma|Milano|Napoli|Torino|Genova|Bologna|Firenze|Venezia|Verona|Padova|Trieste|Brescia|Bergamo|Parma|Modena|Ravenna|Pisa|Siena|Lucca|Perugia|Assisi|Ancona|Pescara|Bari|Lecce|Taranto|Salerno|Reggio Calabria|Palermo|Catania|Messina|Cagliari|Sassari|Trento|Bolzano|Udine|Como|Pavia|Cremona|Mantova|Rimini|Parigi|Lione|Marsiglia|Nizza|Tolone|Ajaccio|Bordeaux|Strasburgo|Londra|Manchester|Liverpool|Edimburgo|Dublino|Madrid|Barcellona|Siviglia|Valencia|Lisbona|Porto|Berlino|Monaco di Baviera|Amburgo|Francoforte|Colonia|Vienna|Salisburgo|Zurigo|Ginevra|Berna|Bruxelles|Amsterdam|Rotterdam|Copenaghen|Stoccolma|Oslo|Helsinki|Varsavia|Cracovia|Praga|Budapest|Bucarest|Sofia|Atene|Istanbul|Belgrado|Zagabria|Mosca|San Pietroburgo|Kiev|New York|Los Angeles|Chicago|Boston|Washington|San Francisco|Filadelfia|Toronto|Città del Messico|L'Avana|Rio de Janeiro|San Paolo|Buenos Aires|Lima|Santiago|Bogotà|Il Cairo|Alessandria|Tunisi|Algeri|Casablanca|Tripoli|Johannesburg|Città del Capo|Nairobi|Gerusalemme|Tel Aviv|Baghdad|Teheran|Damasco|Dubai|Delhi|Mumbai|Pechino|Shanghai|Hong Kong|Seul|Tokyo|Kyoto|Osaka|Bangkok|Sydney|Melbourne");
+const REGIONS = L("Lombardia|Piemonte|Valle d'Aosta|Liguria|Veneto|Friuli-Venezia Giulia|Trentino-Alto Adige|Emilia-Romagna|Toscana|Umbria|Marche|Lazio|Abruzzo|Molise|Campania|Puglia|Basilicata|Calabria|Sicilia|Sardegna|Corsica");
+const CONTINENTS = L("Europa|Asia|Africa|America|Oceania|Antartide");
+const NATS = L("italiano|francese|spagnolo|portoghese|tedesco|austriaco|svizzero|belga|olandese|inglese|britannico|irlandese|islandese|norvegese|svedese|finlandese|danese|polacco|ceco|slovacco|ungherese|rumeno|bulgaro|greco|croato|sloveno|serbo|albanese|ucraino|russo|bielorusso|lituano|lettone|estone|turco|cinese|giapponese|coreano|indiano|pakistano|indonesiano|filippino|vietnamita|thailandese|iraniano|iracheno|israeliano|saudita|siriano|giordano|libanese|afghano|egiziano|libico|tunisino|algerino|marocchino|nigeriano|etiope|keniota|sudafricano|statunitense|americano|canadese|messicano|cubano|brasiliano|argentino|cileno|peruviano|colombiano|venezuelano|uruguaiano|australiano|neozelandese");
+const PROFS = L("imperatore|re|sovrano|principe|duca|conte|presidente|primo|senatore|console|dittatore|politico|generale|ammiraglio|condottiero|militare|soldato|papa|vescovo|cardinale|sacerdote|santo|missionario|pittore|scultore|architetto|fotografo|stilista|scrittore|poeta|drammaturgo|romanziere|saggista|giornalista|sceneggiatore|regista|produttore|attore|conduttore|cantante|cantautore|musicista|compositore|pianista|scienziato|fisico|chimico|matematico|astronomo|biologo|naturalista|medico|ingegnere|inventore|filosofo|economista|storico|psicologo|geografo|esploratore|navigatore|imprenditore|banchiere|avvocato|giudice|insegnante|professore|calciatore|allenatore|cestista|tennista|ciclista|pilota|atleta|nuotatore|sciatore|pugile");
+const GIVEN = new Set(L("Giuseppe|Giovanni|Antonio|Mario|Luigi|Francesco|Paolo|Marco|Alessandro|Andrea|Pietro|Carlo|Roberto|Stefano|Angelo|Luca|Michele|Giorgio|Enrico|Vittorio|Umberto|Benito|Silvio|Romano|Matteo|Massimo|Sergio|Fabio|Claudio|Gianni|Leonardo|Raffaello|Michelangelo|Dante|Napoleone|Giulio|Cesare|Augusto|Nerone|Adolf|Winston|Franklin|Abraham|George|John|Barack|Donald|Joe|Elvis|Albert|Isaac|Galileo|Nikola|Thomas|Charles|Stephen|Wolfgang|Ludwig|Johann|Giacomo|Gioachino|Niccolò|Lorenzo|Cristoforo|Amerigo|Vincent|Pablo|Salvador|Sigmund|Karl|Friedrich|Immanuel|Alexander|Julius|Michael|David|Steve|Bill|Mark|Elon|Jeff|Diego|Lionel|Cristiano|Alcide|Aldo|Enzo|Gabriele|Italo|Alberto|Eugenio|Dario|Federico|Walter|Renzo|Ugo|Lucio|Fabrizio|Camillo|Guglielmo|William|Henry|Edward|Richard|Robert|James|Jack|Maria|Anna|Giulia|Sofia|Elena|Chiara|Francesca|Laura|Sara|Marta|Rita|Margherita|Caterina|Elisabetta|Cleopatra|Giovanna|Angela|Emma|Greta|Marie|Lady|Marilyn|Audrey|Sophia|Giorgia|Valentino|Ferdinando|Tiziano|Sandro|Gianluigi|Alessio|Davide|Simone|Nicola|Vincenzo|Salvatore|Domenico|Bruno|Renato|Franco|Guido|Ettore|Achille|Ulisse|Alessandro|Filippo|Jacopo|Tommaso|Bartolomeo|Marcello|Raimondo|Emanuele|Costantino|Carlo|Ferruccio|Gaetano|Lando"));
+const FAMOUS = L("Leonardo da Vinci|Michelangelo Buonarroti|Raffaello Sanzio|Caravaggio|Giotto|Tiziano|Sandro Botticelli|Donatello|Dante Alighieri|Francesco Petrarca|Giovanni Boccaccio|Alessandro Manzoni|Giacomo Leopardi|Ugo Foscolo|Italo Calvino|Umberto Eco|William Shakespeare|Miguel de Cervantes|Victor Hugo|Charles Dickens|Galileo Galilei|Isaac Newton|Albert Einstein|Charles Darwin|Marie Curie|Nikola Tesla|Alessandro Volta|Enrico Fermi|Stephen Hawking|Giulio Cesare|Augusto|Nerone|Alessandro Magno|Napoleone Bonaparte|Giuseppe Garibaldi|Camillo Benso|Vittorio Emanuele II|Benito Mussolini|Winston Churchill|Abraham Lincoln|George Washington|Adolf Hitler|Giuseppe Verdi|Giacomo Puccini|Gioachino Rossini|Antonio Vivaldi|Wolfgang Amadeus Mozart|Ludwig van Beethoven|Johann Sebastian Bach|Cristoforo Colombo|Amerigo Vespucci|Marco Polo|Ferdinando Magellano|Pablo Picasso|Vincent van Gogh|Salvador Dalí|Sigmund Freud|Karl Marx|Immanuel Kant|Friedrich Nietzsche|Aristotele|Platone|Socrate");
+const NATION_SET = new Set(NATIONS), CITY_SET = new Set(CITIES), REGION_SET = new Set(REGIONS), CONT_SET = new Set(CONTINENTS);
+
+/* ---------- Forme grammaticali (maschile sg, maschile pl, femminile sg, femminile pl) ---------- */
+function natForms(b) {
+  if (/sco$/.test(b)) return [b, b.slice(0, -2) + 'chi', b.slice(0, -1) + 'a', b.slice(0, -2) + 'che'];
+  if (/co$/.test(b)) return [b, b.slice(0, -2) + 'ci', b.slice(0, -1) + 'a', b.slice(0, -2) + 'che'];
+  if (/go$/.test(b)) return [b, b.slice(0, -1) + 'hi', b.slice(0, -1) + 'a', b.slice(0, -1) + 'he'];
+  if (/o$/.test(b)) return [b, b.slice(0, -1) + 'i', b.slice(0, -1) + 'a', b.slice(0, -1) + 'e'];
+  if (/a$/.test(b)) return [b, b.slice(0, -1) + 'i', b, b.slice(0, -1) + 'e'];
+  return [b, b.slice(0, -1) + 'i', b, b.slice(0, -1) + 'i'];
+}
+function jobForms(b) {
+  if (b === 're') return ['re', 're', 'regina', 'regine'];
+  if (b === 'primo') return ['primo', 'primi', 'prima', 'prime'];
+  if (/tore$/.test(b)) return [b, b.slice(0, -2) + 'ri', b.slice(0, -3) + 'trice', b.slice(0, -3) + 'trici'];
+  if (/ista$/.test(b)) return [b, b.slice(0, -1) + 'i', b, b.slice(0, -1) + 'e'];
+  if (/[cg]o$/.test(b)) return natForms(b);
+  if (/o$/.test(b)) return [b, b.slice(0, -1) + 'i', b.slice(0, -1) + 'a', b.slice(0, -1) + 'e'];
+  if (/e$/.test(b)) return [b, b.slice(0, -1) + 'i', b.slice(0, -1) + 'essa', b.slice(0, -1) + 'esse'];
+  return [b, b.slice(0, -1) + 'i', b.slice(0, -1) + 'essa', b.slice(0, -1) + 'esse'];
+}
+function buildMap(list, fn, type) {
+  const m = new Map();
+  for (const base of list) fn(base).forEach((f, idx) => { if (!m.has(f)) m.set(f, { base, idx, type }); });
+  return m;
+}
+const NATMAP = buildMap(NATS, natForms, 'nat');
+const JOBMAP = buildMap(PROFS.filter(p => p !== 'primo' && p !== 'duca' && p !== 'conte'), jobForms, 'job');
+const sig = (forms) => (forms[0] === forms[2] ? 1 : 0) + (forms[1] === forms[3] ? 2 : 0);
+const JOB_PREV = new Set(['un', 'uno', 'una', 'stato', 'stata', 'fu', 'era', 'e', 'ed', 'come', 'divenne', 'noto', 'nota']);
+const ARTS = new Set(['il', 'lo', 'la', 'le', 'i', 'gli', 'un', 'uno', 'una', 'nel', 'nello', 'nella', 'nei', 'negli', 'nelle', 'del', 'dello', 'della', 'dei', 'degli', 'delle', 'al', 'allo', 'alla', 'ai', 'agli', 'alle', 'dal', 'dallo', 'dalla', 'dai', 'dagli', 'dalle', 'sul', 'sullo', 'sulla', 'sui', 'sugli', 'sulle', 'col', 'coi', 'questo', 'questa', 'quel', 'quello', 'quella', 'suo', 'sua', 'suoi', 'sue']);
+function artOK(prev, word) {
+  const w = lc(word), uno = /^(s[^aeiouàèéìòù]|z|gn|ps|x|y)/.test(w), vow = /^[aeiouàèéìòù]/.test(w);
+  if (prev === 'un') return !uno;
+  if (prev === 'uno') return uno;
+  if (prev === 'una') return !vow;
+  return true;
+}
+
+/* ---------- Pulizia del testo e frasi (con indice di sezione: 0 = introduzione) ---------- */
 const STOP_SECTIONS = /^(Note|Voci correlate|Bibliografia|Collegamenti esterni|Altri progetti|Annotazioni|Riferimenti|Fonti)$/i;
 function extractSentences(raw) {
-  let t = raw.replace(/ /g, ' ').replace(/\[[^\]]*\]/g, '');
+  let t = raw.replace(/\u00a0/g, ' ').replace(/\[[^\]]*\]/g, '').replace(/[’‘]/g, "'");
   for (let i = 0; i < 3; i++) t = t.replace(/\([^()]*\)/g, '');
-  const out = [];
+  const out = []; let sec = 0;
   for (let line of t.split('\n')) {
     line = line.replace(/\s+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').trim();
     if (!line) continue;
-    if (line.length < 40 && !/[.!?»”"]$/.test(line)) { if (STOP_SECTIONS.test(line)) break; continue; }
+    if (line.length < 40 && !/[.!?»”"]$/.test(line)) { if (STOP_SECTIONS.test(line)) break; sec++; continue; }
     if (!/[.!?»”"]$/.test(line)) continue;
     for (const s of line.split(/(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ«“"])/)) {
       const x = s.trim();
-      if (x.length >= 45 && x.length <= 230 && x.split(' ').length >= 8 && /[.!?»”"]$/.test(x)) out.push(x);
+      if (x.length >= 45 && x.length <= 230 && x.split(' ').length >= 8 && /[.!?»”"]$/.test(x)) out.push({ s: x, sec });
     }
   }
   return out;
@@ -169,13 +221,13 @@ function extractSentences(raw) {
 const CONNECT = new Set(['di', 'del', 'della', 'dei', 'degli', 'delle', 'de', 'dello', 'da', 'van', 'von']);
 const NOT_ENT = new Set(['Il', 'Lo', 'La', 'Le', 'I', 'Gli', 'Un', 'Una', 'Nel', 'Nella', 'Dopo', 'Durante', 'Tuttavia', 'Inoltre', 'Quando', 'Ma', 'Per', 'Con', 'In', 'Se', 'Come', 'Questo', 'Questa', 'Anche', 'Oggi', 'Nei', 'Nelle', 'Dal', 'Dalla']);
 const MONTHS = new Set(['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre']);
-const isCap = c => c.length >= 2 && /^[A-ZÀ-ÖØ-Þ][\p{L}\p{N}'’.-]*$/u.test(c);
+const isCap = c => c.length >= 2 && /^[A-ZÀ-ÖØ-Þ][\p{L}\p{N}'.-]*$/u.test(c);
 
 function parseWords(s) {
   return s.split(' ').map(raw => {
     const m = raw.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u);
     let lead = m[1], core = m[2], trail = m[3];
-    const ap = core.match(/^([a-zà-ÿ]{1,6}['’])([A-ZÀ-ÖØ-Þ].*)$/u);
+    const ap = core.match(/^([a-zà-ÿ]{1,6}')([A-ZÀ-ÖØ-Þ].*)$/u);
     if (ap) { lead += ap[1]; core = ap[2]; }
     return { raw, lead, core, trail };
   });
@@ -192,7 +244,7 @@ function entitySpans(words) {
       if (CONNECT.has(n.core) && !n.trail && j + 2 < words.length && isCap(words[j + 2].core)) { j += 2; continue; }
       break;
     }
-    const txt = words.slice(i, j + 1).map((w, k) => (k ? w.lead.replace(/[^\p{L}'’]/gu, '') : '') + w.core).join(' ');
+    const txt = words.slice(i, j + 1).map((w, k) => (k ? w.lead.replace(/[^\p{L}']/gu, '') : '') + w.core).join(' ');
     if (!(i === j && NOT_ENT.has(txt)) && !/^\d+$/.test(txt)) spans.push([i, j, txt]);
     i = j + 1;
   }
@@ -202,6 +254,21 @@ function blankOut(words, i, j) {
   const pre = words.slice(0, i).map(w => w.raw).join(' ');
   const post = words.slice(j + 1).map(w => w.raw).join(' ');
   return [pre, words[i].lead + BLANK + words[j].trail, post].filter(Boolean).join(' ');
+}
+const TITLES = new Set(['barone', 'conte', 'duca', 're', 'san', 'santo', 'papa', 'imperatore', 'imperatrice', 'regina', 'principe', 'sir', 'lord', 'don', 'sultano', 'zar', 'marchese', 'generale', 'presidente', 'senatore', 'vescovo', 'cardinale', 'ammiraglio']);
+function classAt(words, i, txt) {
+  const c = classOf(txt);
+  if (c !== 'other') return c;
+  const pv = lc((words[i - 1] || { core: '' }).core);
+  return (JOBMAP.has(pv) || TITLES.has(pv)) ? 'person' : 'other';
+}
+function classOf(e) {
+  if (NATION_SET.has(e)) return 'nation';
+  if (CITY_SET.has(e)) return 'city';
+  if (REGION_SET.has(e)) return 'region';
+  if (CONT_SET.has(e)) return 'continent';
+  if (GIVEN.has(e.split(' ')[0])) return 'person';
+  return 'other';
 }
 
 /* ---------- Formattazione numeri ---------- */
@@ -213,128 +280,226 @@ function fmtIt(n, orig) {
   return dp ? grouped + ',' + dp : grouped;
 }
 
-/* ---------- Candidati domanda ---------- */
-function buildContext(title, text, sents, links) {
-  const titleWords = title.split(/[\s'’-]+/).filter(w => w.length > 3).map(lc);
-  const pool = new Map();
-  for (const s of sents) {
+/* ---------- Contesto della pagina ---------- */
+function cleanLink(l) { return l.replace(/\s*\(.*\)\s*$/, '').trim(); }
+function buildContext(title, text, sents, links, rank) {
+  const titleWords = title.split(/[\s'-]+/).filter(w => w.length > 3).map(lc);
+  const byClass = { nation: new Map(), city: new Map(), region: new Map(), continent: new Map(), person: new Map(), other: new Map() };
+  const jobsIn = new Set(), natsIn = new Set(), personSet = new Set(), found = [];
+  for (const { s } of sents) {
     const w = parseWords(s);
-    for (const [, , t] of entitySpans(w)) pool.set(t, (pool.get(t) || 0) + 1);
+    for (const [i, , t] of entitySpans(w)) { const c = classAt(w, i, t); if (c === 'person') personSet.add(t); found.push([t, c]); }
+    w.slice(1).forEach(x => {
+      if (JOBMAP.has(x.core)) jobsIn.add(JOBMAP.get(x.core).base);
+      if (NATMAP.has(x.core)) natsIn.add(NATMAP.get(x.core).base);
+    });
   }
+  for (const [t, c] of found) { const k = personSet.has(t) ? 'person' : c; byClass[k].set(t, (byClass[k].get(t) || 0) + 1); }
+  const linkSet = new Set();
   for (const l of links) {
-    const t = l.replace(/\s*\(.*\)\s*$/, '').trim();
-    if (t && !t.includes(':') && !/^\d+$/.test(t) && t.length <= 45 && !pool.has(t)) pool.set(t, 0);
+    const t = cleanLink(l);
+    if (!t || t.includes(':') || /^\d+$/.test(t) || t.length > 45) continue;
+    linkSet.add(lc(t));
+    const k = personSet.has(t) ? 'person' : classOf(t), m = byClass[k];
+    if (!m.has(t)) m.set(t, 0);
   }
-  const linkSet = new Set(links.map(l => lc(l.replace(/\s*\(.*\)\s*$/, '').trim())));
   const years = new Set((text.match(/\b(1\d{3}|20[0-2]\d)\b/g) || []).map(Number));
-  return { title, titleWords, pool, years, text, linkSet };
+  return { title, titleWords, byClass, years, text, linkSet, jobsIn, natsIn, personSet, rank, introLen: Math.max(1, sents.filter(x => x.sec === 0).length), total: sents.length };
 }
 
+/* ---------- Candidati domanda ---------- */
 function buildCandidates(sents, ctx) {
   const cands = [];
-  const N = Math.max(1, sents.length - 1);
-  sents.forEach((s, sIdx) => {
-    const words = parseWords(s);
-    const pos = sIdx / N;
-    const sl = lc(s);
-    // entità
+  for (const { s, sec, sIdx } of sents) {
+    const words = parseWords(s), sl = lc(s);
+    const base = { sentence: s, sec, sIdx };
+    // entità (nazioni, città, persone, ecc.)
     for (const [i, j, txt] of entitySpans(words)) {
       const el = lc(txt);
       if (txt.length > 40) continue;
       if (lc(ctx.title).includes(el) || el.includes(lc(ctx.title)) || ctx.titleWords.some(w => el.includes(w))) continue;
-      const freq = ctx.text.split(txt).length - 1;
-      if (!txt.includes(' ') && freq < 2 && !ctx.linkSet.has(el)) continue;
-      const d = 0.45 * pos + 0.35 * (1 - Math.min(freq, 12) / 12);
-      cands.push({ kind: 'ent', sentence: s, blanked: blankOut(words, i, j), answer: txt, d, sIdx });
+      if (ARTS.has(lc(words[i - 1].core)) || /\p{L}'$/u.test(words[i].lead)) continue;   // l'articolo rivelerebbe la risposta
+      const cls = ctx.personSet.has(txt) ? 'person' : classAt(words, i, txt), freq = ctx.text.split(txt).length - 1;
+      if (cls === 'other' && !txt.includes(' ') && freq < 3 && !ctx.linkSet.has(el)) continue;
+      cands.push({ ...base, kind: 'ent', cls, blanked: blankOut(words, i, j), answer: txt, freq });
     }
-    // anni e numeri
     words.forEach((w, k) => {
       if (k === 0) return;
-      const core = w.core;
-      if (/^(1\d{3}|20[0-2]\d)$/.test(core) && words.filter(x => x.core === core).length === 1) {
-        cands.push({ kind: 'year', sentence: s, blanked: blankOut(words, k, k), answer: core, d: 0.45 * pos + 0.35 + 0.1, sIdx });
-      } else if (/^\d+(?:[.,]\d+)*$/.test(core) && !/^(1\d{3}|20[0-2]\d)$/.test(core)
+      const core = w.core, prev = lc(words[k - 1].core);
+      // professioni e nazionalità (parole minuscole)
+      if (core === lc(core)) {
+        const jm = JOBMAP.get(core), nm = NATMAP.get(core);
+        if (jm && JOB_PREV.has(prev) && words.filter(x => x.core === core).length === 1)
+          cands.push({ ...base, kind: 'job', cls: 'job', blanked: blankOut(words, k, k), answer: core, ref: jm, prev, freq: ctx.text.split(core).length - 1 });
+        else if (nm && words.filter(x => x.core === core).length === 1)
+          cands.push({ ...base, kind: 'nat', cls: 'nat', blanked: blankOut(words, k, k), answer: core, ref: nm, prev, freq: ctx.text.split(core).length - 1 });
+      }
+      // anni e numeri
+      const nxt = (words[k + 1] || { raw: '' }).raw, bc = /^[ad]\.\s?C/.test(nxt);
+      const yearLike = /^(1\d{3}|20[0-2]\d)$/.test(core) || (/^\d{1,3}$/.test(core) && (bc || (/^\d{3}$/.test(core) && (prev === 'nel' || prev === 'anno'))));
+      if (yearLike && words.filter(x => x.core === core).length === 1) {
+        cands.push({ ...base, kind: 'year', cls: 'year', blanked: blankOut(words, k, k), answer: core, freq: 1, fullDate: MONTHS.has(prev), bc });
+      } else if (/^\d+(?:[.,]\d+)*$/.test(core) && !yearLike
         && words.filter(x => x.core === core).length === 1
         && !MONTHS.has(lc((words[k + 1] || {}).core || '')) && parseIt(core) >= 2) {
-        cands.push({ kind: 'num', sentence: s, blanked: blankOut(words, k, k), answer: core, d: 0.45 * pos + 0.35 + 0.2, sIdx });
+        cands.push({ ...base, kind: 'num', cls: 'num', blanked: blankOut(words, k, k), answer: core, freq: 1 });
       }
     });
-  });
+  }
   return cands;
 }
 
-/* ---------- Distrattori ---------- */
-function distractors(c, n, ctx) {
+/* ---------- Difficoltà 0-9: notorietà + granularità + stabilità + interferenza (max 2,5 / 2,5 / 2 / 2) ---------- */
+const DYN = /\b(attualmente|oggi|attuale|abitanti|popolazione|record|classifica|stagioni|conta|ha circa|sono circa|vendut|PIL)\b/i;
+function difficulty(c, ctx) {
+  const depth = c.sec === 0 ? 0.3 * Math.min(1, c.sIdx / ctx.introLen) : Math.min(1, 0.4 + 0.15 * c.sec);
+  const fq = Math.min(c.freq, 10) / 10;
+  const N = Math.min(2.5, 2.5 * (0.65 * depth + 0.35 * (1 - fq)) + 0.3 * (ctx.rank || 0));
+  const words = c.answer.split(' ').length;
+  let G;
+  switch (c.cls) {
+    case 'nation': G = 0.3; break; case 'continent': G = 0.2; break; case 'region': G = 0.6; break; case 'city': G = 0.9; break;
+    case 'person': G = words >= 2 ? 2.0 : 1.2; break;
+    case 'job': G = 0.3; break; case 'nat': G = 0.2; break;
+    case 'year': G = c.fullDate ? 1.3 : (c.bc ? 1.2 : 0.8); break;
+    case 'num': G = 2.0; break;
+    default: G = words >= 2 ? 1.4 : 1.0;
+  }
+  const dyn = DYN.test(c.sentence);
+  let S = 0;
+  if (c.cls === 'year') S = Math.max(+c.answer >= 2000 ? 1.0 : 0, dyn ? 1.0 : 0);
+  else if (c.cls === 'num') S = dyn ? 2.0 : 0.5;
+  else S = dyn ? 1.2 : (/\b(è|sono|ha|hanno)\b/.test(c.sentence) && !/\b(stato|stata|fu|nacque|morì|era)\b/.test(c.sentence) ? 0.5 : 0);
+  let I;
+  if (c.cls === 'year') { let n = 0; ctx.years.forEach(y => { if (y !== +c.answer && Math.abs(y - +c.answer) <= 20) n++; }); I = Math.min(2, 0.4 * n); }
+  else if (c.cls === 'num') I = 0.6;
+  else if (c.cls === 'job') I = Math.min(2, 0.4 * Math.max(0, ctx.jobsIn.size - 1));
+  else if (c.cls === 'nat') I = Math.min(2, 0.4 * Math.max(0, ctx.natsIn.size - 1));
+  else { const n = [...ctx.byClass[c.cls].values()].filter(v => v > 0).length; I = Math.min(2, 0.35 * Math.max(0, n - 1)); }
+  return N + G + S + I;
+}
+const levelOf = d => (d <= 2.5 ? 'Facile' : d <= 5 ? 'Media' : d <= 7.5 ? 'Difficile' : 'Esperta');
+
+/* ---------- Distrattori: sempre dello stesso tipo della risposta; più vicini nelle domande difficili ---------- */
+function conflicts(a, b) { return a === b || a.includes(b) || b.includes(a); }
+function pickList(list, target, n, close, bonus, exclude) {
+  const ti = list.indexOf(target), s = lerp(Math.max(10, list.length / 2), 3, close), out = [];
+  list.forEach((it, i) => {
+    if (it === target || exclude(it)) return;
+    let sc = (ti >= 0 ? Math.abs(Math.abs(i - ti) - s) : 0) + Math.random() * 4;
+    if (bonus && bonus.has(it)) sc -= 4;
+    out.push([sc, it]);
+  });
+  out.sort((a, b) => a[0] - b[0]);
+  const r = out.slice(0, n).map(x => x[1]);
+  return r.length === n ? r : null;
+}
+function distractors(c, n, ctx, close) {
   const sl = lc(c.sentence), cl = lc(c.answer);
   if (c.kind === 'year') {
-    const y = +c.answer, set = new Map();
-    const add = (v, bonus) => { if (v >= 1000 && v <= 2026 && v !== y && !sl.includes(String(v))) set.set(v, Math.abs(v - y) + bonus + Math.random() * 4); };
-    ctx.years.forEach(v => { if (Math.abs(v - y) <= 80) add(v, -3); });
-    for (let k = 1; k <= 14; k++) { add(y + k, 0); add(y - k, 0); }
-    for (const k of [18, 20, 25, 30]) { add(y + k, 6); add(y - k, 6); }
-    const r = [...set.entries()].sort((a, b) => a[1] - b[1]).slice(0, n).map(e => String(e[0]));
+    const y = +c.answer, spread = lerp(45, 2.5, close), cand = new Map();
+    const lo = y >= 1000 ? 1000 : 1, hi = y >= 1000 ? 2026 : 999;
+    const add = (v, b) => { if (v >= lo && v <= hi && v !== y && !sl.includes(String(v))) cand.set(v, Math.abs(Math.abs(v - y) - spread) + Math.random() * (2 + spread * 0.15) + b); };
+    if (y >= 1000) ctx.years.forEach(v => add(v, -2));
+    for (let k = 1; k <= 70; k++) { add(y + k, 0); add(y - k, 0); }
+    const r = [...cand.entries()].sort((a, b) => a[1] - b[1]).slice(0, n).map(e => String(e[0]));
     return r.length === n ? r : null;
   }
   if (c.kind === 'num') {
-    const v = parseIt(c.answer), set = new Map();
-    const isInt = Number.isInteger(v), dec = (c.answer.split(',')[1] || '').length;
-    const sig = Math.min(3, Math.max(2, String(Math.round(v)).replace(/0+$/, '').length));
-    const mags = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.abs(v) || 1)) - sig + 1));
-    const add = x => {
-      if (dec === 0 && isInt) x = Math.round(x / mags) * mags;
-      else x = +x.toFixed(dec);
-      if (!(x >= 1) || x === v) return;
-      const s = fmtIt(x, c.answer);
-      if (s !== c.answer && !sl.includes(lc(s))) set.set(s, Math.abs(Math.log(x / v)) + Math.random() * 0.25);
-    };
-    if (v < 25 && isInt) { for (let k = 1; k <= 10; k++) { add(v + k); add(v - k); } }
-    else for (const f of [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.2, 1.3, 1.5, 1.7, 2, 2.5, 3]) add(v * f);
+    const v = parseIt(c.answer), isInt = Number.isInteger(v), dec = (c.answer.split(',')[1] || '').length, set = new Map();
+    if (isInt && v < 25) {
+      const spread = lerp(14, 1.5, close);
+      for (let k = 1; k <= 20; k++) for (const x of [v + k, v - k]) if (x >= 1 && x !== v && !sl.includes(String(x))) set.set(String(x), Math.abs(k - spread) + Math.random() * 1.5);
+    } else {
+      const sig = Math.min(3, Math.max(2, String(Math.round(v)).replace(/0+$/, '').length));
+      const mag = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.abs(v) || 1)) - sig + 1));
+      const tg = lerp(1.1, 0.07, close);
+      for (const m of [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 1.05, 1.1, 1.15, 1.2, 1.3, 1.5, 1.7, 2, 2.5, 3, 4, 5, 8, 10]) {
+        let x = v * m; x = (dec === 0 && isInt) ? Math.round(x / mag) * mag : +x.toFixed(dec);
+        if (!(x >= 1) || x === v) continue;
+        const s = fmtIt(x, c.answer);
+        if (s !== c.answer && !sl.includes(lc(s))) set.set(s, Math.abs(Math.abs(Math.log(m)) - tg) + Math.random() * 0.15);
+      }
+    }
     const r = [...set.entries()].sort((a, b) => a[1] - b[1]).slice(0, n).map(e => e[0]);
     return r.length === n ? r : null;
   }
-  // entità: preferisce elementi della stessa pagina, stessa lunghezza in parole
-  const cwc = c.answer.split(' ').length, scored = [];
-  for (const [e, cnt] of ctx.pool) {
-    const el = lc(e);
-    if (el === cl || el.includes(cl) || cl.includes(el) || sl.includes(el)) continue;
-    if (ctx.titleWords.some(w => el.includes(w)) || el.length > 45) continue;
-    const sc = Math.abs(e.split(' ').length - cwc) * 1.5 + Math.abs(e.length - c.answer.length) / 12 - (cnt > 0 ? 0.6 : 0) - (ctx.linkSet.has(el) ? 1.5 : 0) + Math.random() * 1.2;
-    scored.push([sc, e]);
+  const bad = e => { const el = lc(e); return conflicts(el, cl) || sl.includes(el) || ctx.titleWords.some(w => el.includes(w)); };
+  if (c.groups && (c.cls === 'other' || c.cls === 'person')) {
+    const r = fromGroups(c, n, close, bad);
+    if (r) return r;
+    if (c.cls === 'other') return null;
   }
-  scored.sort((a, b) => a[0] - b[0]);
-  const r = scored.slice(0, n).map(x => x[1]);
-  return r.length === n ? r : null;
+  if (c.kind === 'job' || c.kind === 'nat') {
+    const list = c.kind === 'job' ? PROFS : NATS, fn = c.kind === 'job' ? jobForms : natForms;
+    const tSig = sig(fn(c.ref.base)), form = c.ref.idx, page = c.kind === 'job' ? ctx.jobsIn : ctx.natsIn;
+    const r = pickList(list, c.ref.base, n, close, page, b => {
+      if (b === 'primo') return true;
+      const f = fn(b);
+      if (sig(f) !== tSig) return true;                      // stessa concordanza: niente indizi grammaticali
+      const shown = f[form];
+      return sl.includes(lc(shown)) || (c.kind === 'job' && !artOK(c.prev, shown));
+    });
+    return r ? r.map(b => fn(b)[form]) : null;
+  }
+  switch (c.cls) {
+    case 'nation': return pickList(NATIONS, c.answer, n, close, new Set(ctx.byClass.nation.keys()), bad);
+    case 'city': return pickList(CITIES, c.answer, n, close, new Set(ctx.byClass.city.keys()), bad);
+    case 'region': return pickList(REGIONS.concat(CONTINENTS.filter(() => false)), c.answer, n, close, null, bad);
+    case 'continent': return pickList(CONTINENTS, c.answer, n, close, null, bad);
+    case 'person': {
+      const pg = [...ctx.byClass.person.keys()], list = FAMOUS.concat(pg.filter(p => !FAMOUS.includes(p)));
+      const tok = c.answer.split(' ').filter(w => w.length >= 4).map(lc);
+      return pickList(list, c.answer, n, close, new Set(pg), e => bad(e) || lc(e).split(' ').some(w => tok.includes(w)));
+    }
+    default: {   // altre entità: solo elementi della stessa pagina che non siano persone/nazioni/città
+      const shape = e => /\b(Olimpiadi|Guerra|Trattato|Rivoluzione|Battaglia|Congresso|Assedio|Campagna|Pace)\b/.test(e) ? 'evento' : /\b(Torre|Cattedrale|Museo|Palazzo|Basilica|Chiesa|Castello|Ponte|Piazza|Teatro|Notre-Dame|Louvre|Abbazia|Villa)\b/.test(e) ? 'luogo' : (!e.includes(' ') && /[^aeiou]i$/.test(e) || /i$/.test(e) && !e.includes(' ')) ? 'popolo' : 'altro';
+      const tshape = shape(c.answer), cwc = c.answer.split(' ').length, scored = [];
+      for (const [e, cnt] of ctx.byClass.other) {
+        if (bad(e) || e.length > 45) continue;
+        scored.push([(shape(e) === tshape ? 0 : 4) + Math.abs(e.split(' ').length - cwc) * 1.5 + Math.abs(e.length - c.answer.length) / 12 - (cnt > 0 ? 0.6 : 0) - (ctx.linkSet.has(lc(e)) ? 1.5 : 0) + Math.random() * 1.2, e]);
+      }
+      scored.sort((a, b) => a[0] - b[0]);
+      const r = scored.slice(0, n).map(x => x[1]);
+      return r.length === n ? r : null;
+    }
+  }
 }
 function validQuestion(c, ds) {
   const all = [c.answer, ...ds].map(lc);
   if (new Set(all).size !== all.length) return false;
+  if (c.kind === 'year' || c.kind === 'num') return true;
   return ds.every(d => !lc(d).includes(lc(c.answer)) && !lc(c.answer).includes(lc(d)));
 }
 
-/* ---------- Selezione delle 7 domande (dalla più facile alla più difficile) ---------- */
+/* ---------- Selezione delle 7 domande: dall'introduzione, dalla più facile alla più difficile ---------- */
 function pickQuestions(cands, ctx) {
-  const bySent = new Set(cands.map(c => c.sIdx));
-  if (bySent.size < NQ || cands.length < NQ) return null;
-  cands.sort((a, b) => a.d - b.d);
+  if (new Set(cands.map(c => c.sIdx)).size < NQ) return null;
+  cands.forEach(c => { c.D = difficulty(c, ctx); });
+  cands.sort((a, b) => a.D - b.D);
+  const intro = cands.filter(c => c.sec === 0);
+  const useIntro = new Set(intro.map(c => c.sIdx)).size >= 4;     // le prime 3 domande vengono dall'introduzione
   let best = null, bestPen = 1e9;
   for (let attempt = 0; attempt < 40; attempt++) {
-    const chosen = [], usedS = new Set(), usedA = [];
+    const chosen = [], usedS = new Set(), usedA = [], kinds = {};
     let ok = true;
     for (let b = 0; b < NQ && ok; b++) {
-      const lo = Math.floor(b * cands.length / NQ), hi = Math.max(lo + 1, Math.floor((b + 1) * cands.length / NQ));
+      let list, lo, hi;
+      if (useIntro && b < 3) { list = intro; lo = Math.floor(b * list.length / 3); hi = Math.max(lo + 1, Math.floor((b + 1) * list.length / 3)); }
+      else { list = cands; lo = Math.floor(b * list.length / NQ); hi = Math.max(lo + 1, Math.floor((b + 1) * list.length / NQ)); }
       const centre = (lo + hi) / 2;
-      const order = shuffle(cands.slice(lo, hi)).concat(
-        cands.map((c, i) => [Math.abs(i - centre), c]).sort((x, y) => x[0] - y[0]).map(x => x[1]));
+      const order = shuffle(list.slice(lo, hi)).concat(list.map((c, i) => [Math.abs(i - centre), c]).sort((x, y) => x[0] - y[0]).map(x => x[1]));
       let got = null;
       for (const c of order) {
         if (usedS.has(c.sIdx)) continue;
+        if ((kinds[c.kind] || 0) >= (c.kind === 'year' || c.kind === 'num' ? 2 : 4)) continue;   // varietà di tipi
         const al = lc(c.answer);
-        if (usedA.some(a => a === al || a.includes(al) || al.includes(a))) continue;
-        const ds = distractors(c, b + 1, ctx);
+        if (usedA.some(a => conflicts(a, al))) continue;
+        const ds = distractors(c, b + 1, ctx, b / (NQ - 1));
         if (!ds || !validQuestion(c, ds)) continue;
         got = { c, ds }; break;
       }
-      if (!got) ok = false; else { chosen.push(got); usedS.add(got.c.sIdx); usedA.push(lc(got.c.answer)); }
+      if (!got) ok = false; else { chosen.push(got); kinds[got.c.kind] = (kinds[got.c.kind] || 0) + 1; usedS.add(got.c.sIdx); usedA.push(lc(got.c.answer)); }
     }
     if (!ok) continue;
     let pen = 0;
@@ -342,9 +507,14 @@ function pickQuestions(cands, ctx) {
     if (pen < bestPen) { best = chosen; bestPen = pen; if (!pen) break; }
   }
   if (!best) return null;
+  // ordine finale: difficoltà crescente (distrattori ricalcolati per la nuova posizione)
+  const byD = (x, y) => x.c.D - y.c.D;
+  const sorted = useIntro ? best.slice(0, 3).sort(byD).concat(best.slice(3).sort(byD)) : best.slice().sort(byD);
+  const re = sorted.map((x, b) => { const ds = distractors(x.c, b + 1, ctx, b / (NQ - 1)); return ds && validQuestion(x.c, ds) ? { c: x.c, ds } : null; });
+  if (re.every(Boolean)) best = re;
   return best.map(({ c, ds }) => {
     const options = shuffle([c.answer, ...ds]);
-    return { stem: 'Completa la frase', text: c.blanked, options, correct: options.indexOf(c.answer), kind: c.kind };
+    return { stem: 'Completa la frase', text: c.blanked, options, correct: options.indexOf(c.answer), kind: c.kind, cls: c.cls, d: Math.round(c.D * 10) / 10, lvl: levelOf(c.D) };
   });
 }
 
@@ -369,16 +539,128 @@ function classify(categories, text) {
   return best;
 }
 
+/* ---------- Tipo e alternative coerenti da Wikipedia (categorie) + Wikidata (istanza di) ---------- */
+const chunk = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
+const apiURL = o => API + '?' + new URLSearchParams({ format: 'json', formatversion: '2', origin: '*', ...o });
+async function tryJSON(url) { try { return await getJSON(url); } catch (e) { return null; } }
+const BAD_HEAD = /^(nati|morti|anni|decenni|secoli|eventi|storia|pagine|voci|wikipedia|template|portale|collegamenti|categorie|senza|stub|fonti|errori|cognomi|nomi|premi|membri|persone)/i;
+const BAD_TITLE = /^(Lista|Elenco|Categoria|Cronologia|Storia d|Portale|Template|Wikipedia)\b|:/;
+const ART_START = /^(Il|Lo|La|Le|I|Gli|L')\b/;
+const typeCats = cats => cats.filter(c => { const h = c.split(' ')[0]; return h.length > 3 && /[ie]$/i.test(h) && !BAD_HEAD.test(h); });
+const isDisamb = p => !!(p.pageprops && p.pageprops.disambiguation !== undefined);
+
+async function resolveAnswers(answers, ctx, links, info) {
+  const reqTitle = a => links.find(l => lc(cleanLink(l)) === lc(a)) || a;
+  const targets = new Map(); let anyOK = false;
+  // 1) pagina giusta (con redirect), codice Wikidata e categorie
+  await Promise.all(chunk(answers.map(a => [a, reqTitle(a)]), 10).map(async part => {
+    const j = await tryJSON(apiURL({ action: 'query', redirects: '1', prop: 'pageprops|categories', ppprop: 'wikibase_item|disambiguation', cllimit: 'max', clshow: '!hidden', titles: part.map(x => x[1]).join('|') }));
+    if (!j || !j.query) return;
+    anyOK = true;
+    const norm = new Map((j.query.normalized || []).map(x => [x.from, x.to])), red = new Map((j.query.redirects || []).map(x => [x.from, x.to]));
+    const byT = new Map((j.query.pages || []).map(p => [p.title, p]));
+    for (const [a, t0] of part) {
+      let t = norm.get(t0) || t0; t = red.get(t) || t;
+      const p = byT.get(t);
+      if (!p || p.missing || isDisamb(p)) continue;          // pagina assente o ambigua: domanda scartata
+      targets.set(a, { title: p.title, qid: p.pageprops && p.pageprops.wikibase_item, cats: typeCats((p.categories || []).map(c => c.title.replace(/^Categoria:/, ''))).slice(0, 8) });
+    }
+  }));
+  if (!targets.size) return anyOK;
+  // 2) dimensione delle categorie: la più piccola = alternative "vicine", la più grande = "lontane"
+  const size = new Map();
+  await Promise.all(chunk([...new Set([...targets.values()].flatMap(t => t.cats))], 40).map(async part => {
+    const j = await tryJSON(apiURL({ action: 'query', prop: 'categoryinfo', titles: part.map(c => 'Categoria:' + c).join('|') }));
+    for (const p of (j && j.query && j.query.pages) || []) if (p.categoryinfo) size.set(p.title.replace(/^Categoria:/, ''), p.categoryinfo.pages || 0);
+  }));
+  const chosen = new Map();
+  for (const [a, t] of targets) {
+    const ok = t.cats.filter(c => !size.size || ((size.get(c) || 0) >= 8 && (size.get(c) || 0) <= 4000)).sort((x, y) => (size.get(x) || 0) - (size.get(y) || 0));
+    if (ok.length) chosen.set(a, ok.length > 1 ? [ok[0], ok[ok.length - 1]] : [ok[0]]);
+  }
+  // 3) membri delle categorie (con codice Wikidata) in una sola richiesta ciascuna
+  const members = new Map();
+  await Promise.all([...new Set([...chosen.values()].flat())].map(async cat => {
+    const big = (size.get(cat) || 0) > 60;
+    const run = prefix => tryJSON(apiURL({ action: 'query', generator: 'categorymembers', gcmtitle: 'Categoria:' + cat, gcmnamespace: '0', gcmtype: 'page', gcmlimit: '40', prop: 'pageprops', ppprop: 'wikibase_item|disambiguation', ...(prefix ? { gcmstartsortkeyprefix: prefix } : {}) }));
+    let j = await run(big ? 'ABCDEFGHILMNOPRSTV'[rnd(18)] : null), pages = (j && j.query && j.query.pages) || [];
+    if (pages.length < 8 && big) { j = await run(null); pages = (j && j.query && j.query.pages) || []; }
+    members.set(cat, pages.filter(p => !isDisamb(p)).map(p => ({ title: p.title, qid: p.pageprops && p.pageprops.wikibase_item })));
+  }));
+  // 4) Wikidata "istanza di" (P31): si tengono solo i membri dello stesso tipo del bersaglio
+  const ids = new Set(); targets.forEach(t => t.qid && ids.add(t.qid)); members.forEach(ms => ms.forEach(m => m.qid && ids.add(m.qid)));
+  const types = new Map(); let validated = false;
+  await Promise.all(chunk([...ids], 100).map(async part => {
+    const q = 'SELECT ?i ?t WHERE{VALUES ?i{' + part.map(x => 'wd:' + x).join(' ') + '} ?i wdt:P31 ?t}';
+    const j = await tryJSON('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q));
+    if (!j || !j.results) return;
+    validated = true;
+    for (const b of j.results.bindings) { const i = b.i.value.split('/').pop(), t = b.t.value.split('/').pop(); (types.get(i) || types.set(i, new Set()).get(i)).add(t); }
+  }));
+  for (const [a, cats] of chosen) {
+    const t = targets.get(a), groups = [];
+    for (const cat of cats) {
+      const ms = members.get(cat) || [];
+      let keep = () => true;
+      if (validated) {                      // tipi ammessi = tipo del bersaglio + i due tipi più frequenti nella categoria
+        const cnt = new Map(); ms.forEach(m => (types.get(m.qid) || []).forEach(x => cnt.set(x, (cnt.get(x) || 0) + 1)));
+        const dom = new Set([...cnt.entries()].sort((x, y) => y[1] - x[1]).slice(0, 2).map(x => x[0]));
+        (types.get(t.qid) || []).forEach(x => dom.add(x));
+        if (dom.size) keep = m => [...(types.get(m.qid) || [])].some(x => dom.has(x));
+      }
+      const titles = [];
+      for (const m of ms) {
+        if (m.title === t.title || BAD_TITLE.test(m.title) || !keep(m)) continue;
+        const d = cleanLink(m.title);
+        if (!d || /^\d+$/.test(d) || d.length > 45 || ART_START.test(d) !== ART_START.test(a)) continue;
+        titles.push(d);
+      }
+      const u = [...new Set(titles)];
+      if (u.length >= 2) groups.push({ cat, size: size.get(cat) || u.length, titles: u });
+    }
+    if (groups.length && new Set(groups.flatMap(g => g.titles)).size >= 3) info.set(a, groups);
+  }
+  return anyOK;
+}
+async function enrichCandidates(cands, ctx, links) {
+  const pool = cands.filter(c => c.kind === 'ent' && (c.cls === 'other' || c.cls === 'person'));
+  pool.forEach(c => { c.D = difficulty(c, ctx); });
+  const answers = [], seen = new Set();
+  for (const c of pool.slice().sort((a, b) => a.D - b.D)) { if (!seen.has(c.answer)) { seen.add(c.answer); answers.push(c.answer); } if (answers.length >= 8) break; }
+  const info = new Map(); let anyOK = false;
+  if (answers.length) { try { anyOK = await resolveAnswers(answers, ctx, links, info); } catch (e) { anyOK = false; } }
+  ctx.enrichDown = answers.length > 0 && !anyOK;           // rete/servizio non raggiungibile: si torna al metodo semplice
+  for (const c of pool) {
+    const r = info.get(c.answer);
+    if (r) c.groups = r;
+    else if (c.cls === 'other' && !ctx.enrichDown) c.drop = true;   // tipo non verificabile: domanda scartata
+  }
+}
+function fromGroups(c, n, close, bad) {
+  const gs = c.groups.slice().sort((a, b) => close >= 0.5 ? a.size - b.size : b.size - a.size), out = [], seen = new Set();
+  for (const g of gs) for (const t of shuffle(g.titles)) {
+    const tl = lc(t);
+    if (seen.has(tl) || bad(t)) continue;
+    seen.add(tl); out.push(t);
+    if (out.length === n) return out;
+  }
+  return null;
+}
+
 /* ---------- Dalla risposta dell'API a una pagina di gioco ---------- */
-function buildGame(page) {
+async function buildGame(page, rank) {
   const cats = (page.categories || []).map(c => c.title.replace(/^Categoria:/, ''));
   if (cats.some(c => /pornograf/i.test(c))) return null;
   const text = page.extract || '';
   const sents = extractSentences(text);
   if (sents.length < 12) return null;
+  sents.forEach((o, i) => { o.sIdx = i; });
   const links = (page.links || []).map(l => l.title);
-  const ctx = buildContext(page.title, text, sents, links);
-  const q = pickQuestions(buildCandidates(sents, ctx), ctx);
+  const ctx = buildContext(page.title, text, sents, links, rank || 0);
+  let cands = buildCandidates(sents, ctx);
+  await enrichCandidates(cands, ctx, links);
+  cands = cands.filter(c => !c.drop);
+  const q = pickQuestions(cands, ctx);
   if (!q) return null;
   return { title: page.title, cat: classify(cats, text), q };
 }
@@ -458,7 +740,7 @@ async function createDay() {
     if (!free.length) { S.used = []; S.cycle++; used = new Set(); free = S.pool.slice(); save(); }
     const title = free[rnd(free.length)];
     const page = await fetchPage(title);          // se fallisce (rete) non consumiamo la pagina
-    const game = page ? buildGame(page) : null;
+    const game = page ? await buildGame(page, S.pool.indexOf(title) / S.pool.length) : null;
     S.used.push(title); save();
     if (game) return { n: Object.keys(S.days).length + 1, title: game.title, cat: game.cat, q: game.q, answers: [], step: 0, cycle: S.cycle };
   }
