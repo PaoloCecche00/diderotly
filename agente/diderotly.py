@@ -241,6 +241,8 @@ def sezioni_da_testo(testo):
                 stop_liv = liv
             continue
         r = re.sub(r'\s+', ' ', r)
+        if re.search(r'\bISBN\b|\bISSN\b', r):          # voci di bibliografia
+            continue
         if r and (len(r) >= 80 or re.search(r'[.!?»"”:]$', r)):
             par.append(r)
     if par and stop_liv is None:
@@ -321,8 +323,27 @@ def cmd_scarta(a):
 
 
 # ---------------------------------------------------------------- validazione
-UNO = re.compile(r"^(s[^aeiouàèéìòù]|z|gn|ps|pn|x|y)", re.I)
-VOC = re.compile(r"^[aeiouàèéìòùh]", re.I)
+_UNO = re.compile(r"^(s[^aeiouàèéìòù]|z|gn|ps|pn|x|y)", re.I)
+_VOC = re.compile(r"^[aeiouàèéìòùh]", re.I)
+_ROMANO = re.compile(r"^[IVXLCDM]+\b")          # «al IX secolo»: si legge «nono», niente apostrofo
+
+
+class _Vocale:
+    @staticmethod
+    def match(x):
+        return bool(_VOC.match(x)) and not _ROMANO.match(x)
+
+
+VOC = _Vocale()
+
+
+class _Uno:
+    @staticmethod
+    def match(x):
+        return bool(_UNO.match(x)) and not _ROMANO.match(x)
+
+
+UNO = _Uno()
 ART_IL = {'il', 'i', 'del', 'dei', 'al', 'ai', 'nel', 'nei', 'dal', 'dai', 'sul', 'sui', 'col', 'coi'}
 ART_LO = {'lo', 'gli', 'dello', 'degli', 'allo', 'agli', 'nello', 'negli', 'dallo', 'dagli', 'sullo', 'sugli'}
 
