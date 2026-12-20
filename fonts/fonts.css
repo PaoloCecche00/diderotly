@@ -1,0 +1,9 @@
+/* Diderotly - font ospitati sul sito (nessuna richiesta a Google).
+   I nomi delle famiglie corrispondono a quelli di setting.ini. Licenze nelle rispettive cartelle. */
+@font-face{font-family:'Stardos Stencil';src:url('StardosStencil/StardosStencil-Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Stardos Stencil';src:url('StardosStencil/StardosStencil-Bold.woff') format('woff');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Lekton';src:url('Lekton/Lekton-Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Lekton';src:url('Lekton/Lekton-Italic.woff') format('woff');font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:'Lekton';src:url('Lekton/Lekton-Bold.woff') format('woff');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Special Elite';src:url('SpecialElite/SpecialElite-Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Orbitron';src:url('Orbitron/Orbitron.woff') format('woff');font-weight:400 900;font-style:normal;font-display:swap}

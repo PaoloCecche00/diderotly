@@ -10,6 +10,9 @@ Il gioco enciclopedico giornaliero su it.wikipedia.org: https://paolocecche00.gi
 - Il gioco (`index.html`) legge `oggi.ini` e `domani.ini`; testi e font si cambiano in
   `setting.ini` (formato `Oggetto=Didascalia | Font`).
 - Punteggi e statistiche restano nel browser di ogni giocatore.
+- Privacy: niente cookie, font ospitati nel sito (`fonts/`, nessuna richiesta a Google), conteggio
+  anonimo dei giocatori con GoatCounter (disattivabile con «Non contarmi»). Dettagli in `privacy.html`.
+- Le frasi delle domande vengono da Wikipedia in italiano e sono distribuite con licenza CC BY-SA 4.0.
 
 ## File
 
@@ -17,6 +20,8 @@ Il gioco enciclopedico giornaliero su it.wikipedia.org: https://paolocecche00.gi
 |---|---|
 | `index.html` | il gioco |
 | `setting.ini` | testi e font degli oggetti del gioco |
+| `privacy.html` | informativa privacy |
+| `fonts/` | i font usati dal gioco, con le loro licenze (`fonts.css` li elenca) |
 | `oggi.ini`, `domani.ini` | la partita di oggi e quella di domani |
 | `archivio/` | tutte le partite pubblicate, una per giorno |
 | `agente/REGOLE.md` | le regole con cui l'agente crea domande e risposte |

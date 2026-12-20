@@ -72,6 +72,8 @@ h2.page{color:var(--hot);text-align:center}
 @keyframes r{to{transform:rotate(360deg)}}
 #cfg{margin-top:26px;text-align:center;font-size:12px;color:var(--mute);font-family:var(--ui)}
 #cfg a,#cfg label{color:var(--gold);text-decoration:underline;cursor:pointer}
+.stats.glob{grid-template-columns:repeat(2,1fr);margin-top:-8px}
+#cfg p{margin:6px 0 0}
 </style>
 <style id="cfg-style"></style>
 </head>
@@ -90,7 +92,8 @@ h2.page{color:var(--hot);text-align:center}
 ;  - Didascalia: il testo mostrato. "-" = testo variabile deciso dal gioco (si cambia solo il font).
 ;  - Font: SERIF, SANS, oppure l'URL di Google Fonts, ad esempio:
 ;        https://fonts.google.com/specimen/PT+Serif
-;    (basta incollare l'indirizzo della pagina del font; serve internet per scaricarlo)
+;    (l'URL indica solo quale font usare: per la privacy il file è ospitato nella cartella
+;     fonts del sito e non viene scaricato da Google. Per un font nuovo va aggiunto lì)
 ; Le righe che iniziano con ; sono commenti. Se togli una riga, vale il valore predefinito.
 
 [Oggetti]
@@ -103,6 +106,10 @@ Statistica2_etichetta=Risposte corrette | SANS
 Statistica2_valore=- | SERIF
 Statistica3_etichetta=Risposte per pagina | SANS
 Statistica3_valore=- | SERIF
+Statistica4_etichetta=Giocatori oggi | SANS
+Statistica4_valore=- | SERIF
+Statistica5_etichetta=Giocatori in totale | SANS
+Statistica5_valore=- | SERIF
 NumeroGiorno=Giorno | SANS
 PaginaDelGiorno=- | SERIF
 Categoria=- | SANS
@@ -126,6 +133,10 @@ MessaggioAttesa=La pagina di oggi è in preparazione. Riprovo da solo tra un min
 MessaggioErrore=Non riesco a scaricare la partita di oggi. Controlla la connessione e riprova. | SANS
 DettaglioErrore=Dettaglio: | SANS
 BottoneRiprova=Riprova | SANS
+LinkPrivacy=Privacy | SANS
+LinkNonContarmi=Non contarmi | SANS
+LinkContami=Contami di nuovo | SANS
+NotaLicenza=Domande tratte da Wikipedia in italiano · licenza CC BY-SA 4.0 | SANS
 </script>
 </main>
 
@@ -145,6 +156,10 @@ const POINTS = [10, 20, 40, 80, 160, 320, 640];
 const CATS = ['Cultura', 'Natura', 'Scienza', 'Società', 'Tempo'];
 // copia di riserva dei file della partita (serve se la pagina è aperta da file o da Drive)
 const REPO_RAW = 'https://raw.githubusercontent.com/PaoloCecche00/diderotly/main/';
+// contatore anonimo dei giocatori (GoatCounter, server in UE, nessun cookie): vedi privacy.html
+const GC = 'https://paolocecche00.goatcounter.com';
+const SITO = 'paolocecche00.github.io';          // si conta solo dal sito pubblicato, non dalle copie locali
+const NOCONTA = 'diderotly_noconta';
 
 /* ---------- Partita del giorno: oggi.ini / domani.ini ---------- */
 function parseSections(txt) {
@@ -175,7 +190,8 @@ function parseGame(txt) {
   return { data: g.Data, title: g.Pagina, cat: CATS.includes(g.Categoria) ? g.Categoria : 'Cultura', link: g.Link || '', q };
 }
 async function getText(name) {
-  const bases = /^https?:$/.test(location.protocol) ? ['', REPO_RAW] : [REPO_RAW];
+  // dal sito pubblicato si legge solo dal sito; la copia di riserva serve alle copie aperte altrove (file, Drive)
+  const bases = location.hostname === SITO ? [''] : /^https?:$/.test(location.protocol) ? ['', REPO_RAW] : [REPO_RAW];
   let last = null;
   for (const b of bases) {
     let r;
@@ -253,13 +269,16 @@ const SEL = {
   Statistica1_valore: '.stat:nth-child(1) b', Statistica1_etichetta: '.stat:nth-child(1) span',
   Statistica2_valore: '.stat:nth-child(2) b', Statistica2_etichetta: '.stat:nth-child(2) span',
   Statistica3_valore: '.stat:nth-child(3) b', Statistica3_etichetta: '.stat:nth-child(3) span',
+  Statistica4_valore: '.glob .stat:nth-child(1) b', Statistica4_etichetta: '.glob .stat:nth-child(1) span',
+  Statistica5_valore: '.glob .stat:nth-child(2) b', Statistica5_etichetta: '.glob .stat:nth-child(2) span',
   NumeroGiorno: '.day', PaginaDelGiorno: 'h2.page', Categoria: '.cat',
   IntestazioneDomanda: '.qh', EsitoInIntestazione: '.qh small', EtichettaDomanda: '.qstem i', TestoDomanda: '.qstem',
   BottoniRisposta: '.opt', RisultatoGiusto: '.res.ok', RisultatoSbagliato: '.res.ko',
   PuntiTotali_etichetta: '.total span', PuntiTotali_valore: '.total b', BottoneContinua: '.q .go',
   TestoFinale: '.end .exit', TitoloStatisticheCategorie: '.end h3', NomiCategorie: '.bar strong', PercentualiCategorie: '.bar em',
   LinkApprofondisci: '.wk', MessaggioCaricamento: '.msg.load', MessaggioAttesa: '.msg.wait', MessaggioErrore: '.msg.err',
-  DettaglioErrore: '.msg .det', BottoneRiprova: '.msg .rip'
+  DettaglioErrore: '.msg .det', BottoneRiprova: '.msg .rip',
+  LinkPrivacy: '#cfg .pv', LinkNonContarmi: '#cfg .nc', LinkContami: '#cfg .nc', NotaLicenza: '#cfg .lic'
 };
 function parseIni(txt) {
   const o = {};
@@ -297,13 +316,12 @@ function applySettings() {
     css += SEL[k] + '{font-family:' + ff + ' !important}\n';
   }
   $('#cfg-style').textContent = css;
-  document.querySelectorAll('link[data-gf]').forEach(e => e.remove());
-  fams.forEach(f => {
+  // i font sono ospitati nel sito (cartella fonts): nessuna richiesta a Google, quindi nessun IP passato a terzi
+  if (fams.size && !document.querySelector('link[data-lf]')) {
     const l = document.createElement('link');
-    l.rel = 'stylesheet'; l.dataset.gf = '1';
-    l.href = 'https://fonts.googleapis.com/css?family=' + encodeURIComponent(f).replace(/%20/g, '+') + ':400,400i,700,700i&display=swap';
+    l.rel = 'stylesheet'; l.dataset.lf = '1'; l.href = 'fonts/fonts.css';
     document.head.append(l);
-  });
+  }
   $('#o-Titolo').textContent = cap('Titolo'); document.title = cap('Titolo');
   $('#o-Sottotitolo').textContent = cap('Sottotitolo');
   $('#o-Descrizione').textContent = cap('Descrizione');
@@ -335,7 +353,43 @@ function renderCfg() {
         rd.readAsText(f);
       }
     })),
-    ' · ', h('a', { href: '#', onclick: async e => { e.preventDefault(); try { localStorage.removeItem('diderotly_ini'); } catch (_) { } await loadSettings(); refreshView(); } }, 'ripristina'));
+    ' · ', h('a', { href: '#', onclick: async e => { e.preventDefault(); try { localStorage.removeItem('diderotly_ini'); } catch (_) { } await loadSettings(); refreshView(); } }, 'ripristina'),
+    h('p', null, h('a', { class: 'pv', href: 'privacy.html' }, cap('LinkPrivacy')), ' · ',
+      h('a', { class: 'nc', href: '#', onclick: e => { e.preventDefault(); setConta(!contaAttivo()); } }, contaAttivo() ? cap('LinkNonContarmi') : cap('LinkContami'))),
+    h('p', { class: 'lic' }, h('a', { href: 'https://it.wikipedia.org/', target: '_blank', rel: 'noopener' }, cap('NotaLicenza').split(' · ')[0]),
+      cap('NotaLicenza').includes(' · ') ? [' · ', h('a', { href: 'https://creativecommons.org/licenses/by-sa/4.0/deed.it', target: '_blank', rel: 'noopener' }, cap('NotaLicenza').split(' · ').slice(1).join(' · '))] : null));
+}
+
+/* ---------- Conteggio anonimo dei giocatori ---------- */
+function contaAttivo() { try { return localStorage.getItem(NOCONTA) !== '1'; } catch (e) { return true; } }
+function setConta(on) {
+  try { on ? localStorage.removeItem(NOCONTA) : localStorage.setItem(NOCONTA, '1'); } catch (e) { }
+  GLOB = { key: null, oggi: null, tot: null, t: 0 };
+  renderCfg(); refreshView(); if (on) loadGlob(dayKey());
+}
+function hit(path) {           // un solo «+1» anonimo: nessun cookie, nessun dato salvato, niente referrer
+  if (!contaAttivo() || location.hostname !== SITO) return;
+  const img = new Image();
+  img.referrerPolicy = 'no-referrer';
+  img.src = GC + '/count?p=' + encodeURIComponent(path) + '&rnd=' + Math.random().toString(36).slice(2);
+}
+let GLOB = { key: null, oggi: null, tot: null, t: 0 };
+async function leggiConteggio(path) {
+  try {
+    const r = await fetch(GC + '/counter/' + encodeURIComponent(path) + '.json', { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' });
+    if (r.status === 404) return 0;
+    if (!r.ok) return null;
+    const j = await r.json();
+    return parseInt(String(j.count).replace(/\D/g, ''), 10) || 0;
+  } catch (e) { return null; }
+}
+async function loadGlob(key) {
+  if (!contaAttivo() || !/^https?:$/.test(location.protocol)) return;
+  if (GLOB.key === key && Date.now() - GLOB.t < 15 * 60000) return;
+  GLOB = { key, oggi: GLOB.oggi, tot: GLOB.tot, t: Date.now() };
+  const [oggi, tot] = await Promise.all([leggiConteggio('/giocato/' + key), leggiConteggio('/nuovo-giocatore')]);
+  GLOB.oggi = oggi; GLOB.tot = tot;
+  refreshView();
 }
 
 function showLoading(t) { $('#app').replaceChildren(h('div', { class: 'msg load' }, h('div', { class: 'spin' }), t)); }
@@ -351,8 +405,14 @@ function showError(e) {
 
 function answer(day, qi, sel) {
   if (day.answers[qi]) return;
+  const prima = qi === 0 && !day.answers.length;
   day.answers[qi] = { sel, ok: sel === day.q[qi].correct };
   save(); render();
+  if (prima && day.src === 'ini') {             // conta una volta al giorno; «nuovo» solo alla prima partita in assoluto
+    const key = dayKey();
+    hit('/giocato/' + key);
+    if (!Object.keys(S.days).some(k => k !== key && S.days[k].src === 'ini')) hit('/nuovo-giocatore');
+  }
 }
 function next(day, qi) {
   day.step = qi + 1; save();
@@ -374,6 +434,9 @@ function render() {
       h('div', { class: 'stat' }, h('b', null, String(st.g)), h('span', null, cap('Statistica1_etichetta'))),
       h('div', { class: 'stat' }, h('b', null, fmtPct(st.pct)), h('span', null, cap('Statistica2_etichetta'))),
       h('div', { class: 'stat' }, h('b', null, fmtAvg(st.avg)), h('span', null, cap('Statistica3_etichetta')))),
+    h('div', { class: 'stats glob' },
+      h('div', { class: 'stat' }, h('b', null, GLOB.oggi == null ? '–' : GLOB.oggi.toLocaleString('it-IT')), h('span', null, cap('Statistica4_etichetta'))),
+      h('div', { class: 'stat' }, h('b', null, GLOB.tot == null ? '–' : GLOB.tot.toLocaleString('it-IT')), h('span', null, cap('Statistica5_etichetta')))),
     h('p', { class: 'day' }, cap('NumeroGiorno') + ' ' + day.n),
     h('h2', { class: 'page' }, day.title),
     h('span', { class: 'cat' }, day.cat));
@@ -451,6 +514,7 @@ async function start() {
       }
     }
     render();
+    loadGlob(key);
   } finally {
     starting = false;
     clearTimeout(timer);
