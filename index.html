@@ -160,6 +160,7 @@ const REPO_RAW = 'https://raw.githubusercontent.com/PaoloCecche00/diderotly/main
 const GC = 'https://paolocecche00.goatcounter.com';
 const SITO = 'paolocecche00.github.io';          // si conta solo dal sito pubblicato, non dalle copie locali
 const NOCONTA = 'diderotly_noconta';
+const INIZIO_CONTEGGIO = '2026-12-21';         // giorno da cui parte il conteggio (uguale per tutti)
 
 /* ---------- Partita del giorno: oggi.ini / domani.ini ---------- */
 function parseSections(txt) {
@@ -408,10 +409,10 @@ function answer(day, qi, sel) {
   const prima = qi === 0 && !day.answers.length;
   day.answers[qi] = { sel, ok: sel === day.q[qi].correct };
   save(); render();
-  if (prima && day.src === 'ini') {             // conta una volta al giorno; «nuovo» solo alla prima partita in assoluto
-    const key = dayKey();
+  const key = dayKey();
+  if (prima && day.src === 'ini' && key >= INIZIO_CONTEGGIO) {   // una volta al giorno; «nuovo» solo alla prima partita contata
     hit('/giocato/' + key);
-    if (!Object.keys(S.days).some(k => k !== key && S.days[k].src === 'ini')) hit('/nuovo-giocatore');
+    if (!Object.keys(S.days).some(k => k !== key && k >= INIZIO_CONTEGGIO && S.days[k].src === 'ini')) hit('/nuovo-giocatore');
   }
 }
 function next(day, qi) {
