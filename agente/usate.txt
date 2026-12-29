@@ -8,3 +8,4 @@
 2026-12-27	Michael Olise	https://it.wikipedia.org/wiki/Michael_Olise
 2026-12-28	Crisi di Sigonella	https://it.wikipedia.org/wiki/Crisi_di_Sigonella
 2026-12-29	Il codice da Vinci (film)	https://it.wikipedia.org/wiki/Il_codice_da_Vinci_(film)
+2026-12-30	Michele Mari	https://it.wikipedia.org/wiki/Michele_Mari
