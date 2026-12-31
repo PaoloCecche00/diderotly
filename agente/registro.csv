@@ -11,3 +11,4 @@ esecuzione,durata_min,partite,voci,scartate,tentativi_validazione,caratteri_lett
 2026-12-28T03:39+01:00,3.7,1,Il codice da Vinci (film),0,1,14989,8353,ok,
 2026-12-29T03:42+01:00,6.8,1,Michele Mari,0,1,5519,5683,ok,
 2026-12-30T03:46+01:00,11.0,1,Maurizio Landini,0,1,7825,6360,ok,Wikipedia ha risposto più volte 429 (troppe richieste): voce scaricata con nuovi tentativi rispettando l'attesa indicata e passata allo script con --json
+2026-12-31T03:43+01:00,7.9,1,Dracula di Bram Stoker,0,2,15457,8553,ok,Wikipedia ha risposto 429 (troppe richieste) ai primi tentativi; scaricata dopo alcune attese
