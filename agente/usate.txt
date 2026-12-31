@@ -10,3 +10,4 @@
 2026-12-29	Il codice da Vinci (film)	https://it.wikipedia.org/wiki/Il_codice_da_Vinci_(film)
 2026-12-30	Michele Mari	https://it.wikipedia.org/wiki/Michele_Mari
 2026-12-31	Maurizio Landini	https://it.wikipedia.org/wiki/Maurizio_Landini
+2027-01-01	Dracula di Bram Stoker	https://it.wikipedia.org/wiki/Dracula_di_Bram_Stoker
