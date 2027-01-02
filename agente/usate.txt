@@ -12,3 +12,4 @@
 2026-12-31	Maurizio Landini	https://it.wikipedia.org/wiki/Maurizio_Landini
 2027-01-01	Dracula di Bram Stoker	https://it.wikipedia.org/wiki/Dracula_di_Bram_Stoker
 2027-01-02	Harry Potter e la pietra filosofale (film)	https://it.wikipedia.org/wiki/Harry_Potter_e_la_pietra_filosofale_(film)
+2027-01-03	Hamnet - Nel nome del figlio	https://it.wikipedia.org/wiki/Hamnet_-_Nel_nome_del_figlio
